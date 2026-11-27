@@ -1,0 +1,35 @@
+name: Construire l'exe et publier une Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Construire l'application de bureau
+        run: bash desktop/build.sh
+      - name: Renommer les binaires
+        run: |
+          mkdir -p out
+          cp desktop/dist/RUSH32/RUSH32-win_x64.exe out/RUSH32.exe
+          cp desktop/dist/RUSH32/RUSH32-linux_x64 out/RUSH32-linux_x64
+          cp desktop/dist/RUSH32/RUSH32-mac_universal out/RUSH32-mac_universal
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RUSH32
+          path: out/
+      - name: Publier la Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: out/*

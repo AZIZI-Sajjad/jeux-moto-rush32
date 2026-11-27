@@ -1,0 +1,19 @@
+# Construction de l'application de bureau
+desktop/bin/
+desktop/dist/
+desktop/resources/js/
+desktop/resources/index.html
+desktop/resources/three.module.js
+desktop/.tmp/
+node_modules/
+
+# Pages (artefact de CI)
+public/
+_site/
+
+# Système et éditeurs
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log
