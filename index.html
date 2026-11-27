@@ -106,6 +106,24 @@ canvas.retro{image-rendering:pixelated;image-rendering:crisp-edges}
 .hud-tc .bar{width:220px;margin:4px auto 0}
 .hud-tc .bar i{background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
 .setv{min-width:42px;color:var(--cyan)}
+.lvl{display:flex;align-items:center;gap:12px;font-size:13px;margin-bottom:8px}
+.lvl b{color:var(--yel);font-size:20px}
+.bar.xp{width:200px;height:8px}.bar.xp i{background:linear-gradient(90deg,var(--cyan),var(--yel))}
+#lvlTxt{color:#9ab;font-size:12px}
+.bikes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.bike{background:rgba(25,240,255,.05);border:1px solid rgba(25,240,255,.5);color:#fff;font:inherit;text-align:left;padding:8px 10px;cursor:pointer;position:relative}
+.bike:hover:not(.lock){background:rgba(25,240,255,.14)}
+.bike.sel{border-color:var(--yel);box-shadow:0 0 14px rgba(255,226,58,.45);background:rgba(255,226,58,.1)}
+.bike b{display:block;font-size:14px;color:var(--cyan);letter-spacing:.1em}
+.bike.sel b{color:var(--yel)}
+.bike small{display:block;font-size:10px;color:#bcd;margin:2px 0 4px;min-height:24px}
+.bike .st{display:flex;align-items:center;gap:6px;font-size:9px;color:#9ab;letter-spacing:.05em}
+.bike .st span{width:52px}.bike .st i{flex:1;height:4px;background:rgba(255,255,255,.12);position:relative}
+.bike .st i::after{content:'';position:absolute;inset:0;width:var(--v);background:var(--cyan)}
+.bike .ft{margin-top:5px;font-size:10px;color:var(--yel);letter-spacing:.1em}
+.bike.lock{opacity:.45;cursor:not-allowed}.bike.lock .ft{color:#ff7070}
+.bike .real{position:absolute;top:6px;right:6px;font-size:8px;background:var(--yel);color:#000;padding:1px 4px;letter-spacing:.1em}
+.realrow em{color:#9ab}
 #ctrls{position:absolute;inset:0;pointer-events:none}
 .cgrpL{position:absolute;left:16px;top:36%;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
 .cgrpR{position:absolute;right:16px;top:24%;display:grid;grid-template-columns:repeat(2,auto);gap:10px;justify-items:center;align-items:center}
@@ -115,7 +133,7 @@ canvas.retro{image-rendering:pixelated;image-rendering:crisp-edges}
   display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;user-select:none;-webkit-user-select:none;
   box-shadow:0 3px 10px rgba(0,0,0,.5);transition:transform .08s,background .08s,opacity .15s}
 .cbtn svg{width:28px;height:28px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.cbtn small{font-size:9px;letter-spacing:.04em;opacity:.85;margin-top:1px;white-space:nowrap}
+.cbtn small{font-size:10px;font-weight:700;letter-spacing:.02em;margin-top:2px;white-space:nowrap;color:#fff;background:rgba(0,0,0,.55);border-radius:4px;padding:0 4px}
 .cbtn.big{width:80px;height:80px}.cbtn.big svg{width:36px;height:36px}
 .cbtn.sm{width:48px;height:48px}.cbtn.sm svg{width:21px;height:21px}.cbtn.sm small{font-size:8px}
 .cbtn.on{transform:scale(.9);background:radial-gradient(circle,rgba(25,240,255,.55),rgba(8,10,18,.75))}
@@ -142,11 +160,18 @@ canvas.retro{image-rendering:pixelated;image-rendering:crisp-edges}
     <div class="tag">ARCADE · MOTO · PLEINE VITESSE</div>
     <h2>MODE DE JEU</h2>
     <div class="modes" id="modeList"></div>
+    <h2>GARAGE</h2>
+    <div class="lvl"><span>NIVEAU <b id="lvlNum">1</b></span><div class="bar xp"><i id="lvlBar"></i></div><span id="lvlTxt">0 / 1500 XP</span></div>
+    <div class="bikes" id="bikeList"></div>
+    <div class="row realrow"><span>MODÈLE 3D RÉEL</span>
+      <button class="qbtn opt" id="mImport">IMPORTER UN .GLB</button><button class="qbtn opt" id="mFlip">PIVOTER 180°</button><button class="qbtn opt" id="mRemove">RETIRER</button>
+      <em id="mInfo"></em><input type="file" id="mFile" accept=".glb,model/gltf-binary" class="hidden"></div>
     <h2>RÉGLAGES</h2>
     <div class="row"><span>VOLUME</span><input type="range" id="vol" min="0" max="100" value="70"><span id="volVal">70</span></div>
     <div class="row"><span>AMBIANCE</span><button class="qbtn opt" id="tDay">JOUR ARCADE</button><button class="qbtn opt" id="tNight">NUIT NÉON</button></div>
     <div class="row"><span>RENDU</span><button class="qbtn opt" id="rRetro">RÉTRO PIXEL</button><button class="qbtn opt" id="rSharp">NET</button></div>
-    <div class="row"><span>QUALITÉ</span><button class="qbtn opt" id="qLow">BASSE</button><button class="qbtn opt" id="qHigh">HAUTE</button></div>
+    <div class="row"><span>QUALITÉ</span><button class="qbtn opt" id="qLow">BASSE</button><button class="qbtn opt" id="qHigh">HAUTE</button><button class="qbtn opt" id="qUltra">ULTRA</button><em id="vramTxt"></em></div>
+    <div class="row"><span>MODE GOD</span><button class="qbtn opt" id="godOn">ACTIVÉ</button><button class="qbtn opt" id="godOff">DÉSACTIVÉ</button><em>tout débloqué · invincible · munitions infinies · sans XP ni record</em></div>
     <div class="row"><span>CARTE GRAPHIQUE</span><b id="gpuName" style="color:var(--cyan);font-weight:600"></b></div>
     <div class="row hidden" id="gpuWarn" style="color:#ff7070;line-height:1.5">Rendu logiciel détecté : la carte graphique n'est pas utilisée. Active « Utiliser l'accélération graphique » dans les paramètres du navigateur (Chrome/Edge : Paramètres › Système), puis dans Windows : Paramètres › Système › Écran › Graphiques › ton navigateur › Hautes performances. Redémarre le navigateur.</div>
     <div class="row"><span>AUTRES USAGERS</span><input type="range" class="set" data-key="traffic" min="0" max="200" step="10"><span class="setv" data-key="traffic"></span></div>
@@ -163,15 +188,14 @@ canvas.retro{image-rendering:pixelated;image-rendering:crisp-edges}
       <div><span>Pencher à droite</span><kbd>D / → · stick</kbd></div>
       <div><span>Nitro</span><kbd>Shift · A</kbd></div>
       <div><span>Wheelie (maintenu)</span><kbd>Espace · X</kbd></div>
-      <div><span>Caméra</span><kbd>C · Y</kbd></div>
       <div><span>Replacer sur la route</span><kbd>R · B</kbd></div>
       <div><span>Son on/off</span><kbd>M</kbd></div>
       <div><span>Plein écran</span><kbd>F11</kbd></div>
       <div><span>Pause</span><kbd>Échap · Start</kbd></div>
-      <div><span>Vues prédéfinies</span><kbd>V · ↑</kbd></div>
-      <div><span>Mode turbo</span><kbd>T · LB</kbd></div>
-      <div><span>Tirer une roquette</span><kbd>F · RB</kbd></div>
-      <div><span>Poser une mine</span><kbd>G · ↓</kbd></div>
+      <div><span>Changer d'angle de vue</span><kbd>C / V · Y / ↑</kbd></div>
+      <div><span>Mode turbo</span><kbd>T / 1 · clic molette · LB</kbd></div>
+      <div><span>Tirer une roquette</span><kbd>F / 2 · clic gauche · RB</kbd></div>
+      <div><span>Poser une mine</span><kbd>G / 3 · clic droit · ↓</kbd></div>
     </div>
     <div class="hint">ENTRÉE / BOUTON A POUR LANCER ENDLESS</div>
   </div>
@@ -188,6 +212,7 @@ canvas.retro{image-rendering:pixelated;image-rendering:crisp-edges}
     <div><span class="lbl">RECORD</span> <b id="hBest">0</b></div>
     <div id="hLives"></div>
     <div id="hBiome" class="lbl"></div>
+    <div id="hGod" class="hidden" style="color:#ffd21a;font-weight:900;letter-spacing:.2em;text-shadow:0 0 8px #ffb000">⚡ MODE GOD</div>
   </div>
   <div class="hud-bl">
     <div class="tach"><canvas id="tachDial" width="220" height="220"></canvas><div class="needle" id="hNeedle"></div><div class="hub"></div><b class="gearbig blue" id="hGear">N</b></div>
@@ -213,8 +238,8 @@ canvas.retro{image-rendering:pixelated;image-rendering:crisp-edges}
   </div>
   <div id="hWarn" class="hidden">WHEELIE ! RELÂCHE</div>
   <div id="hPick" class="hidden"></div>
-  <div class="hud-hint">[C] caméra · [R] replacer · [M] son · [Échap] pause</div>
-  <div id="ctrls"><div class="cgrpL"><div class="crow"><button class="cbtn big" data-hold="left" title="Q / ←"><svg viewBox="0 0 24 24"><path d="M15 4 L7 12 L15 20"/></svg><small>Q / ←</small></button><button class="cbtn big" data-hold="right" title="D / →"><svg viewBox="0 0 24 24"><path d="M9 4 L17 12 L9 20"/></svg><small>D / →</small></button></div><div class="crow"><button class="cbtn sm" data-act="view" title="V"><svg viewBox="0 0 24 24"><path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><small>V</small></button><button class="cbtn sm" data-act="respawn" title="R"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 3.5V9h-5.5"/></svg><small>R</small></button><button class="cbtn sm" data-act="pause" title="Échap"><svg viewBox="0 0 24 24"><rect x="6.5" y="5" width="3.5" height="14" rx="1"/><rect x="14" y="5" width="3.5" height="14" rx="1"/></svg><small>Échap</small></button></div></div><div class="cgrpR"><button class="cbtn big c-gas" data-hold="throttle" title="Z / ↑"><svg viewBox="0 0 24 24"><path d="M12 3 L20 12 H15.5 V21 H8.5 V12 H4 Z"/></svg><small>Z / ↑</small></button><button class="cbtn big c-brake" data-hold="brake" title="S / ↓"><svg viewBox="0 0 24 24"><path d="M12 21 L20 12 H15.5 V3 H8.5 V12 H4 Z"/></svg><small>S / ↓</small></button><button class="cbtn c-nitro" data-hold="nitro" title="Shift"><svg viewBox="0 0 24 24"><path d="M12 2c1 4 5.5 5.5 5.5 11a5.5 5.5 0 0 1-11 0c0-3.5 2.2-4.6 2.2-7.6 1.3 1.1 2.3 2.4 3 4.2C12.9 7.4 12.2 4.6 12 2z"/></svg><small>Shift</small></button><button class="cbtn c-wheelie" data-hold="wheelie" title="Espace"><svg viewBox="0 0 24 24"><circle cx="6" cy="17" r="3.2"/><circle cx="18" cy="9" r="3.2"/><path d="M6 17 L12 12 L18 9 M12 12 L10 7 H14"/></svg><small>Espace</small></button><button class="cbtn c-turbo" data-act="turbo" title="T"><svg viewBox="0 0 24 24"><path d="M13 2 L4 14 H11 L10 22 L20 9 H13 Z"/></svg><small>T</small><span class="n" id="cb_turbo">0</span></button><button class="cbtn c-rocket" data-act="fire" title="F"><svg viewBox="0 0 24 24"><path d="M12 2c3 2.2 5 6 5 10.5L15 16H9l-2-3.5C7 8 9 4.2 12 2z"/><circle cx="12" cy="9.5" r="1.8"/><path d="M9 16l-2.5 4.5L10 19 M15 16l2.5 4.5L14 19 M12 17v4"/></svg><small>F</small><span class="n" id="cb_rocket">0</span></button><button class="cbtn c-mine" data-act="mine" title="G"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="5.5"/><path d="M12 3.5v4 M12 18.5v2 M4 13H2.5 M21.5 13H20 M6.3 7.3l1.4 1.4 M17.7 7.3l-1.4 1.4"/><circle cx="12" cy="13" r="1.3" fill="currentColor"/></svg><small>G</small><span class="n" id="cb_mine">0</span></button></div></div>
+  <div class="hud-hint">[C] vue · [1] turbo · [2] roquette · [3] mine · [R] replacer · [M] son · [Échap] pause</div>
+  <div id="ctrls"><div class="cgrpL"><div class="crow"><button class="cbtn big" data-hold="left" title="Q / ←"><svg viewBox="0 0 24 24"><path d="M15 4 L7 12 L15 20"/></svg><small>Q / ←</small></button><button class="cbtn big" data-hold="right" title="D / →"><svg viewBox="0 0 24 24"><path d="M9 4 L17 12 L9 20"/></svg><small>D / →</small></button></div><div class="crow"><button class="cbtn sm" data-act="view" title="V"><svg viewBox="0 0 24 24"><path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><small>C · V</small></button><button class="cbtn sm" data-act="respawn" title="R"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 3.5V9h-5.5"/></svg><small>R</small></button><button class="cbtn sm" data-act="pause" title="Échap"><svg viewBox="0 0 24 24"><rect x="6.5" y="5" width="3.5" height="14" rx="1"/><rect x="14" y="5" width="3.5" height="14" rx="1"/></svg><small>Échap</small></button></div></div><div class="cgrpR"><button class="cbtn big c-gas" data-hold="throttle" title="Z / ↑"><svg viewBox="0 0 24 24"><path d="M12 3 L20 12 H15.5 V21 H8.5 V12 H4 Z"/></svg><small>Z / ↑</small></button><button class="cbtn big c-brake" data-hold="brake" title="S / ↓"><svg viewBox="0 0 24 24"><path d="M12 21 L20 12 H15.5 V3 H8.5 V12 H4 Z"/></svg><small>S / ↓</small></button><button class="cbtn c-nitro" data-hold="nitro" title="Shift"><svg viewBox="0 0 24 24"><path d="M12 2c1 4 5.5 5.5 5.5 11a5.5 5.5 0 0 1-11 0c0-3.5 2.2-4.6 2.2-7.6 1.3 1.1 2.3 2.4 3 4.2C12.9 7.4 12.2 4.6 12 2z"/></svg><small>Shift</small></button><button class="cbtn c-wheelie" data-hold="wheelie" title="Espace"><svg viewBox="0 0 24 24"><circle cx="6" cy="17" r="3.2"/><circle cx="18" cy="9" r="3.2"/><path d="M6 17 L12 12 L18 9 M12 12 L10 7 H14"/></svg><small>Espace</small></button><button class="cbtn c-turbo" data-act="turbo" title="T"><svg viewBox="0 0 24 24"><path d="M13 2 L4 14 H11 L10 22 L20 9 H13 Z"/></svg><small>T · 1</small><span class="n" id="cb_turbo">0</span></button><button class="cbtn c-rocket" data-act="fire" title="F"><svg viewBox="0 0 24 24"><path d="M12 2c3 2.2 5 6 5 10.5L15 16H9l-2-3.5C7 8 9 4.2 12 2z"/><circle cx="12" cy="9.5" r="1.8"/><path d="M9 16l-2.5 4.5L10 19 M15 16l2.5 4.5L14 19 M12 17v4"/></svg><small>F · 2 · clic</small><span class="n" id="cb_rocket">0</span></button><button class="cbtn c-mine" data-act="mine" title="G"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="5.5"/><path d="M12 3.5v4 M12 18.5v2 M4 13H2.5 M21.5 13H20 M6.3 7.3l1.4 1.4 M17.7 7.3l-1.4 1.4"/><circle cx="12" cy="13" r="1.3" fill="currentColor"/></svg><small>G · 3 · clic D</small><span class="n" id="cb_mine">0</span></button></div></div>
 </div>
 
 <div id="msgs"></div>
@@ -253,11 +278,12 @@ canvas.retro{image-rendering:pixelated;image-rendering:crisp-edges}
 </script>
 
 <script type="importmap">
-{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
 </script>
 
 <script type="module">
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 /* =====================================================================
    CONFIG : toutes les valeurs d'équilibrage
@@ -277,7 +303,7 @@ const CONFIG = {
   nitroStart: 0.5, nitroDrain: 0.3, nitroNearMiss: 0.14, nitroWheelie: 0.08, nitroJump: 0.12,
   crashRelSpeed: 13,
   // --- Monde ---
-  roadHalf: 8, chunkLen: 80, chunkSamples: 16, chunksAhead: 9, chunksBehind: 2, biomeLength: 3000,
+  roadHalf: 8, chunkLen: 80, chunkSamples: 16, chunksAhead: 12, chunksBehind: 2, biomeLength: 3000,
   rampChance: 0.22, rampLen: 7, rampHeight: 1.5, rampWidth: 1.6,
   maxBoxes: 300, maxGlows: 260, maxBuildings: 60, maxHalos: 64, fogDensity: 0.0026, fogDensityDay: 0.0017, viewFar: 900, streaks: 90,
   // --- Trafic ---
@@ -338,24 +364,31 @@ const Store = {
 };
 
 const Settings = {
-  quality: 'high', traffic: 100, camDist: 100, camHeight: 100, camFov: 66, btnAlpha: 60,
+  quality: 'high', traffic: 100, camDist: 100, camHeight: 100, camFov: 66, btnAlpha: 60, bike: 'sport', god: false,
   load() {
-    try { const o = JSON.parse(Store.get('rush32_settings', '{}')); for (const k of ['quality', 'traffic', 'camDist', 'camHeight', 'camFov', 'btnAlpha']) if (o[k] !== undefined) this[k] = o[k]; } catch (e) { /* réglages par défaut */ }
+    try { const o = JSON.parse(Store.get('rush32_settings', '{}')); for (const k of ['quality', 'traffic', 'camDist', 'camHeight', 'camFov', 'btnAlpha', 'bike', 'god']) if (o[k] !== undefined) this[k] = o[k]; } catch (e) { /* réglages par défaut */ }
   },
-  save() { Store.set('rush32_settings', JSON.stringify({ quality: this.quality, traffic: this.traffic, camDist: this.camDist, camHeight: this.camHeight, camFov: this.camFov, btnAlpha: this.btnAlpha })); },
-  isHigh() { return this.quality === 'high'; },
+  save() { Store.set('rush32_settings', JSON.stringify({ quality: this.quality, traffic: this.traffic, camDist: this.camDist, camHeight: this.camHeight, camFov: this.camFov, btnAlpha: this.btnAlpha, bike: this.bike, god: this.god })); },
+  isHigh() { return this.quality === 'high' || this.quality === 'ultra'; },
+  isUltra() { return this.quality === 'ultra'; },
   // HAUTE : ombres temps réel, résolution fine, grande distance de vue, décor dense
   // BASSE : pas d'ombres, résolution 1x, distance de vue réduite, décor allégé
+  // ULTRA (≈ 512 Mo de mémoire vidéo) : textures 4x, ombres 4096, MSAA 8x + suréchantillonnage, vue lointaine, décor très dense
   applyQuality() {
-    const hi = this.isHigh();
-    Perf.max = hi ? 1.75 : 1;
-    Perf.ratio = Math.min(Perf.max, window.devicePixelRatio || 1);
+    const hi = this.isHigh(), ul = this.isUltra(), dpr = window.devicePixelRatio || 1;
+    Perf.max = ul ? 2 : hi ? 1.75 : 1;
+    Perf.ratio = ul ? Math.min(2, Math.max(1.5, dpr)) : Math.min(Perf.max, dpr);
     sunLight.castShadow = hi;
+    const sm = ul ? 4096 : 2048, ext = ul ? 60 : 35;
+    if (sunLight.shadow.mapSize.x !== sm) { sunLight.shadow.mapSize.set(sm, sm); if (sunLight.shadow.map) { sunLight.shadow.map.dispose(); sunLight.shadow.map = null; } }
+    Object.assign(sunLight.shadow.camera, { left: -ext, right: ext, top: ext, bottom: -ext }); sunLight.shadow.camera.updateProjectionMatrix();
     Traffic.shadowMat.visible = !(hi && Theme.isDay());
-    camera.far = hi ? CONFIG.viewFar : 560; camera.updateProjectionMatrix();
+    camera.far = ul ? 1150 : hi ? CONFIG.viewFar : 560; camera.updateProjectionMatrix();
     Sky.group.scale.setScalar(hi ? 1 : 0.7);
-    World.viewChunks = hi ? CONFIG.chunksAhead : 6;
-    scene.fog.density = (Theme.isDay() ? CONFIG.fogDensityDay : CONFIG.fogDensity) * (hi ? 1 : 1.45);
+    World.viewChunks = ul ? CONFIG.chunksAhead : hi ? 9 : 6;
+    scene.fog.density = (Theme.isDay() ? CONFIG.fogDensityDay : CONFIG.fogDensity) * (ul ? 0.75 : hi ? 1 : 1.45);
+    World.setTextureQuality(ul ? 4 : hi ? 2 : 1);
+    PostFX.setSamples(ul ? 8 : 4);
     Perf.apply();
   },
 };
@@ -522,20 +555,24 @@ function makeRoadTexture() {
   return t;
 }
 
+// Échelle des textures procédurales (1 = BASSE, 2 = HAUTE, 4 = ULTRA)
+let TEX_SCALE = 1;
 function canvasTex(w, h, draw) {
-  const c = document.createElement('canvas'); c.width = w; c.height = h;
-  draw(c.getContext('2d'), w, h);
+  const c = document.createElement('canvas'); c.width = w * TEX_SCALE; c.height = h * TEX_SCALE;
+  const g = c.getContext('2d'); g.scale(TEX_SCALE, TEX_SCALE);
+  draw(g, w, h);
   const t = new THREE.CanvasTexture(c);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
   t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
 function speckle(g, w, h, n, base, spread) {
-  for (let i = 0; i < n; i++) {
+  const dot = 2 / TEX_SCALE;
+  for (let i = 0, N = n * TEX_SCALE * TEX_SCALE; i < N; i++) {
     const v = (Math.random() - 0.5) * spread;
     g.fillStyle = `rgb(${clamp(base[0] + v, 0, 255) | 0},${clamp(base[1] + v, 0, 255) | 0},${clamp(base[2] + v, 0, 255) | 0})`;
-    g.fillRect(Math.random() * w, Math.random() * h, 2, 2);
+    g.fillRect(Math.random() * w, Math.random() * h, dot, dot);
   }
 }
 // Bitume réaliste : granulat, rapiéçages, traces de pneus, marquage blanc français légèrement usé
@@ -629,8 +666,8 @@ function mergeColored(parts) {
 }
 // Arbres réalistes : feuillage peint sur deux plans croisés (alpha-test), ombres portées découpées
 function makeTreeTexture() {
-  const c = document.createElement('canvas'); c.width = 256; c.height = 512;
-  const g = c.getContext('2d');
+  const S = Math.min(TEX_SCALE, 2), c = document.createElement('canvas'); c.width = 256 * S; c.height = 512 * S;
+  const g = c.getContext('2d'); g.scale(S, S);
   g.strokeStyle = '#3e2e22'; g.lineCap = 'round';
   g.lineWidth = 16; g.beginPath(); g.moveTo(128, 512); g.lineTo(126, 300); g.stroke();
   g.lineWidth = 6;
@@ -827,7 +864,10 @@ const Input = {
       if (e.code === 'F11') { e.preventDefault(); a = 'fullscreen'; }
       else if (e.code === 'Escape') a = 'pause';
       else if (e.code === 'Enter' || e.code === 'NumpadEnter') a = 'confirm';
-      else if (k === 'c') a = 'camera';
+      else if (k === 'c') a = 'view';
+      else if (e.code === 'Digit1' || e.code === 'Numpad1') a = 'turbo';
+      else if (e.code === 'Digit2' || e.code === 'Numpad2') a = 'fire';
+      else if (e.code === 'Digit3' || e.code === 'Numpad3') a = 'mine';
       else if (k === 'r') a = 'respawn';
       else if (k === 'm') a = 'mute';
       else if (k === 'p') a = 'pause';
@@ -844,6 +884,14 @@ const Input = {
     });
     window.addEventListener('blur', () => { this.keys.clear(); for (const k in this.touch) this.touch[k] = false; });
     window.addEventListener('pointerdown', () => AudioEngine.init());
+    renderer.domElement.addEventListener('pointerdown', e => {
+      if (Game.state !== 'PLAYING') return;
+      e.preventDefault();
+      if (e.button === 0) Game.handleAction('fire');
+      else if (e.button === 2) Game.handleAction('mine');
+      else if (e.button === 1) Game.handleAction('turbo');
+    });
+    renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());
     // Boutons à l'écran : maintien (gaz, frein, direction, nitro, wheelie) ou appui (actions)
     document.querySelectorAll('#ctrls .cbtn').forEach(b => {
       const hold = b.dataset.hold, act = b.dataset.act;
@@ -879,7 +927,7 @@ const Input = {
         AudioEngine.init();
         if (i === 9) Game.handleAction('pause');
         else if (i === 0 && Game.state !== 'PLAYING') Game.handleAction('confirm');
-        else if (i === 3) Game.handleAction('camera');
+        else if (i === 3) Game.handleAction('view');
         else if (i === 4) Game.handleAction('turbo');
         else if (i === 5) Game.handleAction('fire');
         else if (i === 12) Game.handleAction('view');
@@ -1132,7 +1180,14 @@ function makeBuildingMaterial(uNight) {
           bWC = mix(wc, vec3(1.0, 0.5, 0.86), step(0.94, r)) * (0.55 + 0.75 * h21(id * 1.7 + seed));
           float fw = max(fwidth(cell.x), fwidth(cell.y));
           bAA = 1.0 - smoothstep(0.25, 0.7, fw);
-          bWin = win;
+          // Menuiseries : cadre, meneau central, appui de fenêtre
+          float frame = win * (1.0 - step(0.18, f.x) * step(f.x, 0.82) * step(0.28, f.y) * step(f.y, 0.78));
+          float mull = win * step(abs(f.x - 0.5), 0.012);
+          float sill = step(0.2, f.y) * step(f.y, 0.24) * step(0.11, f.x) * step(f.x, 0.89) * bIn;
+          bWin = win * (1.0 - max(frame, mull));
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.72, 0.72, 0.7), max(frame, mull) * bIn * bAA * 0.7 * (1.0 - uNight));
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.82, 0.8, 0.76), sill * bAA * 0.65);
+          diffuseColor.rgb *= mix(0.5, 1.0, smoothstep(0.0, 7.0, vy));
           // Façade : grain, bandeaux d'étage ; vitres : verre réfléchissant le ciel le jour
           diffuseColor.rgb *= 0.88 + 0.22 * h21(floor(vec2(hz, vy) * 1.5));
           diffuseColor.rgb *= mix(1.0, 0.82, step(0.9, f.y) * bIn);
@@ -1152,8 +1207,9 @@ const World = {
   pool: [], POOL: 0, genIndex: 0, genX: 0, genZ: 0, minIndex: 0, maxIndex: -1, _s: 1, runSeed: 1, viewChunks: 9,
   init() {
     this.POOL = CONFIG.chunksAhead + CONFIG.chunksBehind + 1;
+    TEX_SCALE = this.texS = Settings.isUltra() ? 4 : Settings.isHigh() ? 2 : 1;
     this.roadTex = makeRoadTexture();
-    this.roadNormal = makeNoiseNormal(256, 512, 2.2);
+    this.roadNormal = makeNoiseNormal(256 * TEX_SCALE, 512 * TEX_SCALE, 2.2);
     this.roadMat = new THREE.MeshStandardMaterial({ map: this.roadTex, emissive: 0x3a3a3a, emissiveMap: this.roadTex, roughness: 0.35, metalness: 0,
       normalMap: this.roadNormal, normalScale: new THREE.Vector2(0.32, 0.32), envMapIntensity: 0.6 });
     this.groundNight = [0x2c2a36, 0x1a2a1e, 0x302a22, 0x201e22].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 1 }));
@@ -1166,6 +1222,7 @@ const World = {
     this.roadTexDay = makeRoadTextureDay();
     this.uNight = { value: 0 };
     const treeTex = makeTreeTexture();
+    this.grassTex = grass; this.concreteTex = concrete;
     this.treeMat = new THREE.MeshStandardMaterial({ map: treeTex, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.95 });
     this.treeDepth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: treeTex, alphaTest: 0.5 });
     this.hillMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1 });
@@ -1254,6 +1311,22 @@ const World = {
     this.update(0);
   },
   maxS() { return (this.maxIndex + 1) * CONFIG.chunkLen; },
+  // Régénère les textures procédurales à une autre résolution (changement de qualité)
+  setTextureQuality(S) {
+    if (S === this.texS) return;
+    this.texS = TEX_SCALE = S;
+    const old = [this.roadTexDay, this.roadNormal, this.grassTex, this.concreteTex, this.treeMat.map];
+    this.roadTexDay = makeRoadTextureDay();
+    this.roadNormal = makeNoiseNormal(256 * S, 512 * S, 2.2);
+    this.grassTex = makeGrassTexture(); this.concreteTex = makeConcreteTexture();
+    const tree = makeTreeTexture();
+    this.roadMat.normalMap = this.roadNormal;
+    this.groundDay[0].map = this.concreteTex; this.groundDay[1].map = this.grassTex; this.groundDay[2].map = this.concreteTex;
+    this.treeMat.map = tree; this.treeDepth.map = tree;
+    for (const m of [this.roadMat, ...this.groundDay, this.treeMat, this.treeDepth]) m.needsUpdate = true;
+    this.applyTheme(Theme.isDay());
+    for (const t of old) if (t) t.dispose();
+  },
   applyTheme(day) {
     this.roadMat.map = this.roadMat.emissiveMap = day ? this.roadTexDay : this.roadTex;
     this.roadMat.emissive.setHex(day ? 0x000000 : 0x3a3a3a);
@@ -1488,7 +1561,7 @@ const World = {
       }
       this.lamp(ch, s0 + (side > 0 ? 20 : 60), side, 0xd8ecff, true);
       if (Theme.isDay()) {
-        const nt = Settings.isHigh() ? 9 : 4;
+        const nt = Settings.isUltra() ? 14 : Settings.isHigh() ? 9 : 4;
         for (let i = 0; i < nt; i++) this.tree(ch, s0 + R() * L, side * (12 + R() * 34), 0.8 + R() * 0.7, this.pick(GREENS));
         if (Settings.isHigh()) for (let i = 0; i < 2; i++) { const w = 70 + R() * 70; this.hill(ch, s0 + R() * L, side * (150 + R() * 150), w, 30 + R() * 40, w, this.pick(HILLS)); }
       }
@@ -1590,26 +1663,331 @@ function orientBetween(geo, a, b) {
   return geo;
 }
 function capsuleBetween(a, b, r) { return orientBetween(new THREE.CapsuleGeometry(r, Math.max(0.01, a.distanceTo(b) - 2 * r), 3, 8), a, b); }
-function cylBetween(a, b, r) { return orientBetween(new THREE.CylinderGeometry(r, r, a.distanceTo(b), 8), a, b); }
+function cylBetween(a, b, r, seg = 10) { return orientBetween(new THREE.CylinderGeometry(r, r, Math.max(0.005, a.distanceTo(b)), seg), a, b); }
 
-// Moto simplifiée (une seule géométrie) avec son pilote en position couchée : PNJ et concurrents
-function makeLiteBike(c) {
+/* =====================================================================
+   BIKES : catalogue des motos (silhouette, roues, pose du pilote, comportement, niveau requis)
+   Coordonnées : x à droite, y en haut, avant vers -Z ; profils latéraux (u vers l'avant, v vers le haut)
+   ===================================================================== */
+const BikeKit = (() => {
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
-  const parts = [
-    [extrudeSide([[0.42, 0.60], [0.70, 0.62], [0.93, 0.74], [1.02, 0.86], [0.96, 0.98], [0.78, 1.05], [0.55, 1.03], [0.42, 0.9]], 0.5), c.paint],
-    [extrudeSide([[0.10, 0.30], [0.45, 0.28], [0.70, 0.54], [0.62, 0.70], [0.40, 0.86], [0.10, 0.76], [0.0, 0.48]], 0.44), c.accent],
-    [extrudeSide([[0.44, 0.86], [0.40, 1.02], [0.22, 1.09], [0.0, 1.04], [-0.08, 0.92], [0.05, 0.82]], 0.42), c.paint],
-    [extrudeSide([[-0.05, 0.96], [-0.18, 1.0], [-0.48, 1.02], [-0.5, 0.96], [-0.1, 0.9]], 0.3, 0.02), 0x151515],
-    [extrudeSide([[-0.08, 0.86], [-0.45, 0.96], [-0.85, 1.1], [-0.95, 1.08], [-0.9, 1.02], [-0.55, 0.86], [-0.15, 0.74]], 0.28), c.paint],
-    [extrudeSide([[0.78, 1.04], [0.66, 1.2], [0.52, 1.23], [0.5, 1.12], [0.58, 1.03]], 0.36, 0.015), 0x2a3a50],
-    [bx(0.34, 0.32, 0.46, 0, 0.44, -0.18), 0x3a3c44],
-    [cylBetween(V(0.17, 0.42, 0.25), V(0.2, 0.62, 0.66), 0.065), 0x22232a],
-  ];
-  for (const sx of SIDES) {
-    parts.push([cylBetween(V(sx * 0.085, 0.31, -0.72), V(sx * 0.085, 0.95, -0.52), 0.03), 0xd6a21c]);
-    parts.push([cylBetween(V(sx * 0.12, 0.46, 0.02), V(sx * 0.12, 0.31, 0.7), 0.035), 0xb4b8c2]);
-  }
-  const H = V(0, 1.04, 0.2), dir = V(0, Math.cos(0.85), -Math.sin(0.85));
+  const P = (g, m, u) => ({ g, m, u: !!u });
+  const E = (pts, w, m, bevel = 0.025, straight = false) => P(extrudeSide(pts, w, bevel, straight), m);
+  const Cy = (a, b, r, m, u, seg) => P(cylBetween(V(a[0], a[1], a[2]), V(b[0], b[1], b[2]), r, seg || 12), m, u);
+  const Bx = (w, h, l, x, y, z, m, rx = 0, u = false) => { const g = new THREE.BoxGeometry(w, h, l); if (rx) g.rotateX(rx); g.translate(x, y, z); return P(g, m, u); };
+  const Sp = (r, x, y, z, m, sz = 1) => { const g = new THREE.SphereGeometry(r, 16, 12); g.scale(1, 1, sz); g.translate(x, y, z); return P(g, m); };
+  const both = f => [f(-1), f(1)];
+  const fins = (a, b, r, n, m) => { const out = []; for (let k = 1; k <= n; k++) { const t = k / (n + 1), c = a.map((v, i) => v + (b[i] - v) * t), d = a.map((v, i) => v + (b[i] - v) * (t + 0.02)); out.push(Cy(c, d, r, m)); } return out; };
+  return { V, P, E, Cy, Bx, Sp, both, fins };
+})();
+
+const BIKE_PARTS = {
+  sport() {
+    const { E, Cy, Bx, both } = BikeKit;
+    return {
+      parts: [
+        E([[0.42, 0.60], [0.70, 0.62], [0.93, 0.74], [1.02, 0.86], [0.96, 0.98], [0.78, 1.05], [0.55, 1.03], [0.42, 0.9]], 0.5, 'paint'),
+        E([[0.10, 0.30], [0.45, 0.28], [0.70, 0.54], [0.62, 0.70], [0.40, 0.86], [0.10, 0.76], [0.0, 0.48]], 0.44, 'accent'),
+        E([[0.44, 0.86], [0.40, 1.02], [0.22, 1.09], [0.0, 1.04], [-0.08, 0.92], [0.05, 0.82]], 0.42, 'paint'),
+        E([[-0.05, 0.96], [-0.18, 1.0], [-0.48, 1.02], [-0.5, 0.96], [-0.1, 0.9]], 0.3, 'seat', 0.02),
+        E([[-0.08, 0.86], [-0.45, 0.96], [-0.85, 1.1], [-0.95, 1.08], [-0.9, 1.02], [-0.55, 0.86], [-0.15, 0.74]], 0.28, 'paint'),
+        E([[0.78, 1.04], [0.66, 1.2], [0.52, 1.23], [0.5, 1.12], [0.58, 1.03]], 0.36, 'glass', 0.015),
+        E([[0.55, 0.62], [0.72, 0.67], [0.9, 0.6], [0.87, 0.56], [0.72, 0.61], [0.58, 0.57]], 0.15, 'paint', 0.015),
+        E([[-0.5, 0.62], [-0.62, 0.66], [-0.8, 0.62], [-0.78, 0.58], [-0.62, 0.61], [-0.52, 0.58]], 0.2, 'black', 0.015),
+        Bx(0.34, 0.3, 0.44, 0, 0.44, -0.18, 'dark'), Bx(0.3, 0.22, 0.3, 0, 0.66, -0.32, 'dark', -0.35), Bx(0.26, 0.1, 0.4, 0, 0.27, -0.12, 'dark'),
+        Bx(0.4, 0.3, 0.05, 0, 0.64, -0.5, 'carbon'),
+        ...both(sx => Cy([sx * 0.17, 0.9, -0.5], [sx * 0.17, 0.52, 0.0], 0.035, 'metal')),
+        ...both(sx => Cy([sx * 0.12, 0.46, 0.02], [sx * 0.12, 0.31, 0.7], 0.035, 'metal', true)),
+        ...both(sx => Cy([sx * 0.085, 0.62, -0.62], [sx * 0.085, 0.95, -0.52], 0.034, 'gold')),
+        ...both(sx => Cy([sx * 0.085, 0.31, -0.72], [sx * 0.085, 0.64, -0.615], 0.026, 'dark')),
+        ...both(sx => Cy([sx * 0.09, 0.92, -0.53], [sx * 0.3, 0.9, -0.47], 0.014, 'metal')),
+        ...both(sx => Cy([sx * 0.27, 0.905, -0.48], [sx * 0.36, 0.895, -0.455], 0.021, 'black')),
+        ...both(sx => Cy([sx * 0.15, 0.52, 0.27], [sx * 0.24, 0.52, 0.27], 0.014, 'metal')),
+        ...both(sx => Cy([sx * 0.2, 1.02, -0.74], [sx * 0.27, 1.07, -0.72], 0.008, 'black')),
+        ...both(sx => Bx(0.11, 0.055, 0.04, sx * 0.29, 1.08, -0.72, 'paint')),
+        ...both(sx => Bx(0.04, 0.12, 0.08, sx * 0.07, 0.42, -0.63, 'gold', 0, true)),
+        Bx(0.26, 0.04, 0.1, 0, 0.955, -0.52, 'metal'), Bx(0.24, 0.035, 0.09, 0, 0.82, -0.56, 'metal'),
+        Cy([0, 0.48, 0.12], [0, 0.8, -0.02], 0.032, 'spring'),
+        Cy([0.1, 0.28, -0.35], [0.16, 0.4, 0.22], 0.025, 'chrome'), Cy([0.17, 0.42, 0.25], [0.2, 0.62, 0.66], 0.07, 'carbon'),
+        Cy([0.2, 0.62, 0.66], [0.205, 0.64, 0.71], 0.052, 'chrome'),
+        Bx(0.02, 0.03, 0.7, -0.13, 0.345, 0.35, 'black', 0, true), Bx(0.18, 0.12, 0.02, 0, 0.8, 1.02, 'white', -0.3),
+      ],
+      glow: [
+        [0.11, 0.05, 0.03, -0.1, 0.84, -0.99, 0xffffff], [0.11, 0.05, 0.03, 0.1, 0.84, -0.99, 0xffffff],
+        [0.13, 0.012, 0.02, -0.11, 0.9, -0.965, 0xcfefff], [0.13, 0.012, 0.02, 0.11, 0.9, -0.965, 0xcfefff],
+        [0.16, 0.035, 0.02, 0, 1.05, 0.955, 0xff1a2a],
+        [0.05, 0.03, 0.05, -0.21, 0.86, -0.86, 0xffa020], [0.05, 0.03, 0.05, 0.21, 0.86, -0.86, 0xffa020],
+        [0.04, 0.03, 0.05, -0.1, 0.84, 1.0, 0xffa020], [0.04, 0.03, 0.05, 0.1, 0.84, 1.0, 0xffa020],
+        [0.16, 0.09, 0.01, 0, 1.03, -0.58, 0x1a7090, 0.6],
+      ],
+      wheels: { f: { z: -0.72, R: 0.25, w: 0.12, style: 'cast', discs: 2 }, r: { z: 0.70, R: 0.235, w: 0.17, style: 'cast', discs: 1 } },
+      flame: [0.205, 0.66, 1.1], head: [[-0.1, 0.84, -1.05], [0.1, 0.84, -1.05]], tail: [0, 1.05, 1.0], lamp: [0, 0.85, -1.0],
+    };
+  },
+  hyper() {
+    const { Bx, E, both } = BikeKit, b = BIKE_PARTS.sport();
+    b.parts.push(...both(sx => Bx(0.14, 0.02, 0.16, sx * 0.27, 0.85, -0.76, 'carbon', -0.15)),
+      E([[0.08, 0.3], [0.45, 0.27], [0.62, 0.4], [0.2, 0.36]], 0.46, 'carbon', 0.015));
+    return b;
+  },
+  roadster() {
+    const { E, Cy, Bx, Sp, both, fins } = BikeKit;
+    return {
+      parts: [
+        E([[0.5, 0.88], [0.46, 1.06], [0.22, 1.13], [0.0, 1.08], [-0.08, 0.94], [0.1, 0.84]], 0.46, 'paint'),
+        E([[0.55, 0.8], [0.62, 0.95], [0.45, 1.0], [0.38, 0.84]], 0.5, 'accent', 0.02),
+        E([[-0.06, 0.98], [-0.5, 1.01], [-0.56, 0.96], [-0.1, 0.92]], 0.3, 'seat', 0.02),
+        E([[-0.45, 0.95], [-0.78, 1.05], [-0.82, 1.0], [-0.55, 0.9]], 0.22, 'paint'),
+        E([[-0.05, 0.9], [-0.4, 0.92], [-0.4, 0.78], [-0.05, 0.72]], 0.26, 'accent', 0.02),
+        E([[0.56, 0.62], [0.72, 0.67], [0.92, 0.6], [0.89, 0.56], [0.72, 0.61], [0.59, 0.57]], 0.15, 'paint', 0.015),
+        E([[-0.48, 0.62], [-0.6, 0.66], [-0.78, 0.62], [-0.76, 0.58], [-0.6, 0.61], [-0.5, 0.58]], 0.2, 'black', 0.015),
+        Bx(0.38, 0.34, 0.46, 0, 0.46, -0.12, 'dark'), Bx(0.36, 0.2, 0.3, 0, 0.7, -0.26, 'metal', -0.3), Bx(0.3, 0.12, 0.3, 0, 0.26, -0.08, 'dark'),
+        ...[0, 1, 2, 3].map(k => Bx(0.42, 0.012, 0.32, 0, 0.6 + k * 0.035, -0.22, 'dark', -0.3)),
+        Bx(0.36, 0.26, 0.05, 0, 0.64, -0.5, 'dark'),
+        Sp(0.1, 0, 0.98, -0.86, 'chrome', 0.9), Bx(0.14, 0.08, 0.08, 0, 1.08, -0.7, 'black'),
+        Cy([-0.4, 1.03, -0.42], [0.4, 1.03, -0.42], 0.014, 'metal'),
+        ...both(sx => Cy([sx * 0.07, 0.98, -0.55], [sx * 0.07, 1.03, -0.45], 0.016, 'metal')),
+        ...both(sx => Cy([sx * 0.32, 1.03, -0.42], [sx * 0.41, 1.03, -0.42], 0.021, 'black')),
+        ...both(sx => Cy([sx * 0.3, 1.03, -0.43], [sx * 0.34, 1.17, -0.45], 0.008, 'black')),
+        ...both(sx => BikeKit.Sp(0.045, sx * 0.34, 1.19, -0.45, 'black', 0.4)),
+        ...both(sx => Cy([sx * 0.09, 0.31, -0.74], [sx * 0.09, 0.66, -0.65], 0.03, 'dark')),
+        ...both(sx => Cy([sx * 0.09, 0.66, -0.65], [sx * 0.09, 1.0, -0.56], 0.027, 'chrome')),
+        Bx(0.26, 0.04, 0.1, 0, 1.0, -0.56, 'metal'),
+        ...both(sx => Cy([sx * 0.16, 0.95, -0.5], [sx * 0.16, 0.55, 0.05], 0.025, 'frame')),
+        ...both(sx => Cy([sx * 0.16, 0.95, -0.5], [sx * 0.16, 0.5, -0.3], 0.02, 'frame')),
+        ...both(sx => Cy([sx * 0.16, 0.7, -0.2], [sx * 0.16, 0.95, 0.1], 0.02, 'frame')),
+        ...both(sx => Cy([sx * 0.12, 0.46, 0.04], [sx * 0.12, 0.32, 0.72], 0.035, 'metal', true)),
+        Cy([0, 0.48, 0.14], [0, 0.82, -0.02], 0.032, 'spring'),
+        ...both(sx => Cy([sx * 0.15, 0.5, 0.24], [sx * 0.24, 0.5, 0.24], 0.014, 'metal')),
+        Cy([0.08, 0.42, -0.42], [0.12, 0.24, 0.0], 0.026, 'chrome'), Cy([0.14, 0.3, 0.12], [0.18, 0.42, 0.46], 0.065, 'chrome'),
+        Bx(0.02, 0.03, 0.7, -0.13, 0.34, 0.38, 'black', 0, true), Bx(0.18, 0.12, 0.02, 0, 0.82, 0.86, 'white', -0.3),
+        ...fins([0, 0.62, -0.3], [0, 0.82, -0.36], 0.12, 0, 'dark'),
+      ],
+      glow: [
+        [0.15, 0.15, 0.02, 0, 0.98, -0.955, 0xfff6dc], [0.12, 0.035, 0.02, 0, 1.02, 0.835, 0xff1a2a],
+        [0.05, 0.04, 0.05, -0.2, 0.95, -0.8, 0xffa020], [0.05, 0.04, 0.05, 0.2, 0.95, -0.8, 0xffa020],
+        [0.04, 0.03, 0.05, -0.1, 0.9, 0.86, 0xffa020], [0.04, 0.03, 0.05, 0.1, 0.9, 0.86, 0xffa020],
+      ],
+      wheels: { f: { z: -0.74, R: 0.25, w: 0.12, style: 'cast', discs: 2 }, r: { z: 0.72, R: 0.24, w: 0.18, style: 'cast', discs: 1 } },
+      flame: [0.18, 0.43, 0.5], head: [[0, 0.98, -0.98]], tail: [0, 1.02, 0.86], lamp: [0, 0.98, -0.95],
+    };
+  },
+  cross() {
+    const { E, Cy, Bx, both } = BikeKit;
+    return {
+      parts: [
+        E([[0.5, 0.85], [0.62, 1.02], [0.3, 1.12], [0.12, 1.0], [0.2, 0.82]], 0.46, 'paint'),
+        E([[0.35, 1.0], [0.3, 1.1], [0.05, 1.12], [-0.05, 1.05], [0.1, 0.98]], 0.3, 'paint'),
+        E([[0.25, 1.09], [-0.65, 1.12], [-0.66, 1.06], [0.25, 1.03]], 0.24, 'seat', 0.02),
+        E([[-0.15, 1.04], [-0.6, 1.08], [-0.55, 0.8], [-0.15, 0.85]], 0.3, 'white', 0.02),
+        E([[-0.6, 1.08], [-1.05, 1.18], [-1.08, 1.14], [-0.65, 1.02]], 0.22, 'white', 0.015),
+        E([[0.55, 0.92], [0.85, 0.96], [1.15, 0.9], [1.12, 0.87], [0.85, 0.92], [0.58, 0.88]], 0.16, 'white', 0.015),
+        Bx(0.24, 0.2, 0.03, 0, 1.02, -0.86, 'white', 0.35),
+        Bx(0.3, 0.3, 0.36, 0, 0.52, -0.12, 'dark'), Bx(0.2, 0.24, 0.2, 0, 0.74, -0.2, 'metal', -0.2), Bx(0.3, 0.04, 0.42, 0, 0.34, -0.12, 'metal'),
+        ...both(sx => Cy([sx * 0.1, 1.0, -0.52], [sx * 0.1, 0.48, 0.05], 0.025, 'metal')),
+        ...both(sx => Cy([sx * 0.1, 0.36, -0.8], [sx * 0.1, 0.78, -0.66], 0.035, 'gold')),
+        ...both(sx => Cy([sx * 0.1, 0.78, -0.66], [sx * 0.1, 1.12, -0.55], 0.03, 'dark')),
+        Bx(0.28, 0.05, 0.1, 0, 1.12, -0.55, 'metal'),
+        Cy([-0.42, 1.17, -0.48], [0.42, 1.17, -0.48], 0.015, 'metal'), Bx(0.2, 0.04, 0.05, 0, 1.2, -0.5, 'black'),
+        ...both(sx => Cy([sx * 0.34, 1.17, -0.48], [sx * 0.43, 1.17, -0.48], 0.022, 'black')),
+        ...both(sx => Cy([sx * 0.11, 0.5, 0.05], [sx * 0.11, 0.36, 0.70], 0.035, 'metal', true)),
+        Cy([0, 0.52, 0.15], [0, 0.95, -0.05], 0.035, 'spring'),
+        Cy([0.1, 0.62, -0.38], [0.15, 0.6, 0.1], 0.028, 'metal'), Cy([0.15, 0.66, 0.1], [0.18, 0.92, 0.62], 0.06, 'metal'),
+        ...both(sx => Cy([sx * 0.12, 0.5, 0.14], [sx * 0.22, 0.5, 0.14], 0.016, 'metal')),
+      ],
+      glow: [[0.08, 0.03, 0.02, 0, 1.14, 1.07, 0xff1a2a], [0.08, 0.05, 0.02, 0, 0.98, -0.88, 0xfff6dc]],
+      wheels: { f: { z: -0.80, R: 0.29, w: 0.1, style: 'wire', discs: 1, knobs: true }, r: { z: 0.70, R: 0.27, w: 0.14, style: 'wire', discs: 1, knobs: true } },
+      flame: [0.18, 0.92, 0.66], head: [[0, 0.98, -0.92]], tail: [0, 1.14, 1.1], lamp: [0, 1.0, -0.9],
+    };
+  },
+  custom() {
+    const { E, Cy, Bx, Sp, both, fins } = BikeKit;
+    return {
+      parts: [
+        E([[0.5, 0.88], [0.42, 1.0], [0.15, 1.04], [-0.12, 0.96], [-0.15, 0.86], [0.15, 0.82]], 0.42, 'paint'),
+        E([[-0.12, 0.84], [-0.25, 0.8], [-0.5, 0.82], [-0.62, 0.9], [-0.6, 0.95], [-0.45, 0.86], [-0.2, 0.88]], 0.36, 'leather', 0.03),
+        E([[-0.45, 0.66], [-0.75, 0.76], [-1.08, 0.66], [-1.16, 0.48], [-1.1, 0.46], [-0.75, 0.66], [-0.5, 0.6]], 0.26, 'paint'),
+        E([[0.82, 0.62], [1.02, 0.68], [1.25, 0.58], [1.22, 0.54], [1.0, 0.63], [0.84, 0.58]], 0.18, 'paint', 0.015),
+        Bx(0.3, 0.26, 0.4, 0, 0.38, -0.08, 'chrome'),
+        Cy([0, 0.45, -0.18], [0, 0.82, -0.42], 0.1, 'dark'), Cy([0, 0.45, -0.02], [0, 0.82, 0.16], 0.1, 'dark'),
+        ...fins([0, 0.45, -0.18], [0, 0.82, -0.42], 0.13, 5, 'chrome'), ...fins([0, 0.45, -0.02], [0, 0.82, 0.16], 0.13, 5, 'chrome'),
+        Cy([0, 0.8, -0.41], [0, 0.88, -0.46], 0.11, 'chrome'), Cy([0, 0.8, 0.15], [0, 0.88, 0.2], 0.11, 'chrome'),
+        Cy([0.18, 0.62, -0.15], [0.24, 0.62, -0.15], 0.1, 'chrome', false, 20),
+        Cy([0, 1.0, -0.62], [0, 0.84, 0.2], 0.035, 'black'),
+        ...both(sx => Cy([sx * 0.1, 0.95, -0.6], [sx * 0.1, 0.32, -0.3], 0.03, 'black')),
+        ...both(sx => Cy([sx * 0.1, 0.32, -0.3], [sx * 0.1, 0.36, 0.5], 0.03, 'black')),
+        ...both(sx => Cy([sx * 0.1, 0.33, -0.95], [sx * 0.1, 1.02, -0.63], 0.035, 'chrome')),
+        Bx(0.3, 0.05, 0.12, 0, 1.02, -0.63, 'chrome'),
+        Sp(0.12, 0, 0.98, -0.8, 'chrome', 0.9),
+        Cy([-0.42, 1.12, -0.5], [0.42, 1.12, -0.5], 0.016, 'chrome'),
+        ...both(sx => Cy([sx * 0.08, 1.04, -0.66], [sx * 0.1, 1.13, -0.52], 0.02, 'chrome')),
+        ...both(sx => Cy([sx * 0.34, 1.12, -0.5], [sx * 0.44, 1.12, -0.5], 0.024, 'black')),
+        ...both(sx => Cy([sx * 0.2, 0.42, -0.42], [sx * 0.3, 0.42, -0.42], 0.018, 'chrome')),
+        ...both(sx => Bx(0.18, 0.32, 0.46, sx * 0.32, 0.66, 0.5, 'leather')),
+        Cy([0.16, 0.42, -0.25], [0.2, 0.3, 0.25], 0.03, 'chrome'), Cy([0.2, 0.3, 0.25], [0.22, 0.32, 0.95], 0.055, 'chrome'),
+        Cy([0.2, 0.42, 0.2], [0.24, 0.44, 0.9], 0.05, 'chrome'),
+        ...both(sx => Cy([sx * 0.12, 0.36, 0.05], [sx * 0.12, 0.32, 0.75], 0.03, 'black', true)),
+        Bx(0.18, 0.2, 0.2, 0, 0.62, 0.32, 'black'),
+      ],
+      glow: [[0.18, 0.18, 0.02, 0, 0.98, -0.915, 0xfff6dc], [0.1, 0.04, 0.02, 0, 0.72, 1.13, 0xff1a2a],
+        [0.05, 0.05, 0.05, -0.2, 0.92, -0.78, 0xffa020], [0.05, 0.05, 0.05, 0.2, 0.92, -0.78, 0xffa020]],
+      wheels: { f: { z: -0.95, R: 0.25, w: 0.15, style: 'wire', discs: 1 }, r: { z: 0.75, R: 0.24, w: 0.21, style: 'disc', discs: 1 } },
+      flame: [0.22, 0.32, 1.0], head: [[0, 0.98, -0.95]], tail: [0, 0.72, 1.16], lamp: [0, 0.98, -0.9],
+    };
+  },
+  touring() {
+    const { E, Cy, Bx, both } = BikeKit;
+    return {
+      parts: [
+        E([[0.48, 0.72], [0.82, 0.86], [0.92, 1.05], [0.74, 1.22], [0.5, 1.18], [0.4, 0.92]], 0.56, 'paint'),
+        E([[0.74, 1.2], [0.62, 1.52], [0.54, 1.52], [0.6, 1.2]], 0.42, 'glass', 0.015),
+        E([[0.82, 0.86], [1.12, 0.82], [1.1, 0.76], [0.8, 0.8]], 0.2, 'paint', 0.015),
+        E([[0.48, 0.9], [0.42, 1.12], [0.15, 1.18], [-0.05, 1.1], [-0.1, 0.95], [0.15, 0.86]], 0.5, 'accent'),
+        E([[-0.05, 1.05], [-0.35, 1.06], [-0.42, 1.12], [-0.75, 1.14], [-0.76, 1.08], [-0.1, 0.98]], 0.34, 'seat', 0.02),
+        E([[-0.1, 0.95], [-0.7, 1.08], [-0.75, 0.95], [-0.15, 0.8]], 0.3, 'paint', 0.02),
+        Bx(0.3, 0.03, 0.4, 0, 1.15, 0.75, 'black'), Bx(0.42, 0.32, 0.42, 0, 1.34, 0.85, 'metal'),
+        ...both(sx => Bx(0.22, 0.4, 0.52, sx * 0.38, 0.78, 0.52, 'metal')),
+        ...both(sx => Cy([sx * 0.24, 0.7, -0.45], [sx * 0.28, 0.4, -0.3], 0.018, 'black')),
+        Bx(0.5, 0.26, 0.36, 0, 0.46, -0.12, 'dark'),
+        ...both(sx => Cy([sx * 0.25, 0.48, -0.2], [sx * 0.36, 0.5, -0.2], 0.08, 'metal', false, 16)),
+        Bx(0.34, 0.04, 0.5, 0, 0.3, -0.12, 'metal'),
+        ...both(sx => Cy([sx * 0.16, 1.0, -0.5], [sx * 0.16, 0.55, 0.05], 0.03, 'dark')),
+        ...both(sx => Cy([sx * 0.1, 0.34, -0.85], [sx * 0.1, 0.72, -0.72], 0.035, 'gold')),
+        ...both(sx => Cy([sx * 0.1, 0.72, -0.72], [sx * 0.1, 1.08, -0.6], 0.03, 'dark')),
+        Cy([-0.4, 1.12, -0.44], [0.4, 1.12, -0.44], 0.015, 'black'),
+        ...both(sx => Bx(0.06, 0.06, 0.14, sx * 0.4, 1.12, -0.48, 'paint')),
+        ...both(sx => Cy([sx * 0.32, 1.12, -0.44], [sx * 0.41, 1.12, -0.44], 0.022, 'black')),
+        ...both(sx => Bx(0.12, 0.06, 0.04, sx * 0.33, 1.28, -0.66, 'black')),
+        Cy([0.12, 0.36, -0.3], [0.18, 0.48, 0.3], 0.03, 'metal'), Cy([0.2, 0.52, 0.3], [0.24, 0.68, 0.7], 0.07, 'metal'),
+        ...both(sx => Cy([sx * 0.12, 0.48, 0.03], [sx * 0.12, 0.34, 0.72], 0.035, 'metal', true)),
+        Cy([0, 0.5, 0.14], [0, 0.86, -0.02], 0.034, 'spring'),
+        ...both(sx => Cy([sx * 0.15, 0.55, 0.22], [sx * 0.24, 0.55, 0.22], 0.016, 'metal')),
+      ],
+      glow: [[0.1, 0.06, 0.03, -0.09, 0.92, -0.93, 0xfff6dc], [0.1, 0.06, 0.03, 0.09, 0.92, -0.93, 0xfff6dc],
+        [0.18, 0.04, 0.02, 0, 1.36, 1.07, 0xff1a2a], [0.05, 0.03, 0.05, -0.28, 0.98, -0.82, 0xffa020], [0.05, 0.03, 0.05, 0.28, 0.98, -0.82, 0xffa020]],
+      wheels: { f: { z: -0.85, R: 0.27, w: 0.11, style: 'wire', discs: 2 }, r: { z: 0.72, R: 0.25, w: 0.16, style: 'wire', discs: 1 } },
+      flame: [0.24, 0.68, 0.75], head: [[-0.09, 0.92, -0.98], [0.09, 0.92, -0.98]], tail: [0, 1.36, 1.1], lamp: [0, 0.92, -0.95],
+    };
+  },
+};
+
+const BIKES = {
+  sport:    { name: 'SPORTIVE', kind: 'Sportive carénée', level: 1, parts: 'sport',
+              stats: { vmax: 240, accel: 15, lean: 50, grip: 2.4, leanRate: 3.6, brake: 28, jump: 1, wobble: 0.12 },
+              livery: { day: [0xc4101e, 0xeef0f4], night: [0x0b9fe8, 0xeef0f4] },
+              rider: { hip: [1.06, 0.22], torso: 0.5, tuckAmt: 0.5, tuck0: 0.2, tuckSpeed: 0.65, grip: [0.33, 0.9, -0.47], knee: [0.24, 0.82, -0.1], peg: [0.2, 0.56, 0.27] } },
+  cross:    { name: 'CROSS', kind: 'Tout-terrain : saute plus loin', level: 1, parts: 'cross',
+              stats: { vmax: 175, accel: 17, lean: 46, grip: 2.2, leanRate: 4.2, brake: 26, jump: 1.4, wobble: 0.05 },
+              livery: { day: [0xff7a00, 0x1a1a1e], night: [0xff7a00, 0x1a1a1e] },
+              rider: { hip: [1.12, 0.12], torso: 0.25, tuckAmt: 0.35, tuck0: 0.1, tuckSpeed: 0.4, grip: [0.4, 1.16, -0.48], knee: [0.24, 0.86, -0.12], peg: [0.2, 0.5, 0.14] } },
+  roadster: { name: 'ROADSTER', kind: 'Naked agile, position droite', level: 2, parts: 'roadster',
+              stats: { vmax: 225, accel: 15.5, lean: 50, grip: 2.5, leanRate: 3.9, brake: 29, jump: 1, wobble: 0.1 },
+              livery: { day: [0x2a2c30, 0xd8202a], night: [0x2a2c30, 0x19c0ff] },
+              rider: { hip: [1.04, 0.2], torso: 0.22, tuckAmt: 0.4, tuck0: 0.1, tuckSpeed: 0.5, grip: [0.38, 1.02, -0.4], knee: [0.24, 0.8, -0.08], peg: [0.2, 0.52, 0.24] } },
+  custom:   { name: 'CUSTOM', kind: 'Cruiser américaine, lourde', level: 3, parts: 'custom',
+              stats: { vmax: 195, accel: 11.5, lean: 32, grip: 2.1, leanRate: 2.4, brake: 24, jump: 0.85, wobble: 0.03 },
+              livery: { day: [0x101012, 0x7a1a1a], night: [0x101012, 0x7a1a1a] },
+              rider: { hip: [0.86, 0.22], torso: -0.05, tuckAmt: 0.15, tuck0: 0, tuckSpeed: 0.3, grip: [0.42, 1.1, -0.5], knee: [0.28, 0.84, -0.18], peg: [0.27, 0.42, -0.42] } },
+  touring:  { name: 'ROUTIÈRE', kind: 'Trail grand tourisme, très stable', level: 4, parts: 'touring',
+              stats: { vmax: 215, accel: 12.5, lean: 44, grip: 2.4, leanRate: 3.0, brake: 27, jump: 1.05, wobble: 0 },
+              livery: { day: [0xe8e8e4, 0x2a5aa8], night: [0xe8e8e4, 0x2a5aa8] },
+              rider: { hip: [1.1, 0.22], torso: 0.15, tuckAmt: 0.3, tuck0: 0.05, tuckSpeed: 0.35, grip: [0.38, 1.1, -0.42], knee: [0.24, 0.84, -0.08], peg: [0.2, 0.55, 0.22] } },
+  hyper:    { name: 'HYPERSPORT', kind: 'Superbike, la plus rapide', level: 6, parts: 'hyper',
+              stats: { vmax: 300, accel: 18.5, lean: 54, grip: 2.7, leanRate: 3.9, brake: 31, jump: 1, wobble: 0.16 },
+              livery: { day: [0x0a0a0c, 0x14b8a6], night: [0x0a0a0c, 0xff2bd6] },
+              rider: { hip: [1.06, 0.22], torso: 0.55, tuckAmt: 0.5, tuck0: 0.25, tuckSpeed: 0.7, grip: [0.33, 0.9, -0.47], knee: [0.24, 0.82, -0.1], peg: [0.2, 0.56, 0.27] } },
+};
+const BIKE_ORDER = ['sport', 'cross', 'roadster', 'custom', 'touring', 'hyper'];
+const BIKE_SPEC_CACHE = {};
+function bikeSpec(type) { const b = BIKES[type] ? type : 'sport'; return BIKE_SPEC_CACHE[b] || (BIKE_SPEC_CACHE[b] = BIKE_PARTS[BIKES[b].parts]()); }
+function wheelY(w) { return w.R + w.w / 2; }
+
+/* --- Progression : XP gagnée à chaque partie, niveaux, motos débloquées --- */
+const Progress = {
+  xp: 0,
+  load() { this.xp = parseInt(Store.get('rush32_xp', '0'), 10) || 0; },
+  need(l) { return 1500 * (l - 1) * l / 2; },
+  level(xp = this.xp) { let l = 1; while (xp >= this.need(l + 1)) l++; return l; },
+  add(n) {
+    const before = this.level(), gained = Math.max(0, Math.round(n));
+    this.xp += gained; Store.set('rush32_xp', this.xp);
+    return { before, after: this.level(), gained };
+  },
+  unlocked(type) { return !!Settings.god || this.level() >= BIKES[type].level; },
+};
+
+/* =====================================================================
+   RealModels : vrais modèles 3D de motos (.glb) importés par le joueur ou posés dans models/
+   Les fichiers importés sont mémorisés dans IndexedDB ; le modèle est ajusté automatiquement
+   (orientation, taille calée sur l'empattement, posé au sol) et remplace la moto dessinée.
+   ===================================================================== */
+const ModelStore = {
+  db: null,
+  open() {
+    return new Promise(res => {
+      try {
+        const r = indexedDB.open('rush32', 1);
+        r.onupgradeneeded = () => r.result.createObjectStore('models');
+        r.onsuccess = () => { this.db = r.result; res(); };
+        r.onerror = () => res();
+      } catch (e) { res(); }
+    });
+  },
+  tx(mode, fn) {
+    return new Promise(res => {
+      if (!this.db) { res(null); return; }
+      try { const st = this.db.transaction('models', mode).objectStore('models'); const rq = fn(st); rq.onsuccess = () => res(rq.result); rq.onerror = () => res(null); } catch (e) { res(null); }
+    });
+  },
+  get(k) { return this.tx('readonly', st => st.get(k)); },
+  put(k, v) { return this.tx('readwrite', st => st.put(v, k)); },
+  del(k) { return this.tx('readwrite', st => st.delete(k)); },
+};
+const RealModels = {
+  loader: new GLTFLoader(), models: {}, flip: {},
+  async init() {
+    try { this.flip = JSON.parse(Store.get('rush32_flip', '{}')); } catch (e) { this.flip = {}; }
+    await ModelStore.open();
+    for (const t of BIKE_ORDER) {
+      let buf = await ModelStore.get(t);
+      if (!buf && location.protocol !== 'file:') {
+        try { const r = await fetch('models/' + t + '.glb'); if (r.ok) buf = await r.arrayBuffer(); } catch (e) { /* pas de modèle fourni */ }
+      }
+      if (buf) await this.parse(t, buf);
+    }
+    if (this.models[Player.bikeType]) Player.setBike(Player.bikeType);
+    UI.buildGarage();
+  },
+  parse(t, buf) {
+    return new Promise(res => {
+      try {
+        this.loader.parse(buf, '', g => {
+          g.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+          this.models[t] = g.scene; res(true);
+        }, () => res(false));
+      } catch (e) { res(false); }
+    });
+  },
+  async importFile(t, file) {
+    const buf = await file.arrayBuffer();
+    if (!(await this.parse(t, buf))) return false;
+    await ModelStore.put(t, buf);
+    return true;
+  },
+  async remove(t) { delete this.models[t]; await ModelStore.del(t); },
+  toggleFlip(t) { this.flip[t] = !this.flip[t]; Store.set('rush32_flip', JSON.stringify(this.flip)); },
+};
+
+// Moto simplifiée (une seule géométrie, pilote en pose fixe) : PNJ et concurrents, depuis le catalogue BIKES
+const LITE_COLORS = { black: 0x151515, seat: 0x161616, carbon: 0x222228, metal: 0xb4b8c2, chrome: 0xd8dce4, dark: 0x3a3c44, gold: 0xd6a21c,
+  glass: 0x2a3a50, leather: 0x4a2e1c, spring: 0xffd21a, white: 0xeeeeee };
+function makeLiteBike(c, type = 'sport') {
+  const V = (x, y, z) => new THREE.Vector3(x, y, z);
+  const spec = bikeSpec(type), R = BIKES[type].rider;
+  const colorOf = m => m === 'paint' ? c.paint : m === 'accent' || m === 'frame' ? c.accent : LITE_COLORS[m] ?? 0x888888;
+  const parts = spec.parts.map(q => [q.g.clone(), colorOf(q.m)]);
+  for (const g of spec.glow) parts.push([bx(g[0], g[1], g[2], g[3], g[4], g[5]), g[6]]);
+  const H = V(0, R.hip[0], R.hip[1]), a = R.torso + R.tuckAmt * 0.5, dir = V(0, Math.cos(a), -Math.sin(a));
   const at = k => H.clone().addScaledVector(dir, k);
   parts.push([capsuleBetween(at(0.05), at(0.46), 0.155), c.suit]);
   const hp = at(0.64);
@@ -1617,15 +1995,16 @@ function makeLiteBike(c) {
   const vis = new THREE.SphereGeometry(0.149, 14, 8, Math.PI * 1.5 - 0.95, 1.9, 1.0, 0.62); vis.scale(1, 1.02, 1.12); vis.translate(hp.x, hp.y + 0.04, hp.z);
   parts.push([head, c.helmet], [vis, 0x0a0c12]);
   for (const sx of SIDES) {
-    const S = at(0.46).add(V(sx * 0.19, 0, 0)), Gp = V(sx * 0.33, 0.9, -0.47);
+    const S = at(0.46).add(V(sx * 0.19, 0, 0)), Gp = V(sx * R.grip[0], R.grip[1], R.grip[2]);
     const E = S.clone().lerp(Gp, 0.5).add(V(sx * 0.1, -0.05, 0.04));
-    const hip = V(sx * 0.11, 1.0, 0.22), knee = V(sx * 0.24, 0.8, -0.1), ank = V(sx * 0.2, 0.55, 0.27);
+    const hip = V(sx * 0.11, R.hip[0] - 0.05, R.hip[1]), knee = V(sx * R.knee[0], R.knee[1], R.knee[2]), ank = V(sx * R.peg[0], R.peg[1], R.peg[2]);
     parts.push([capsuleBetween(S, E, 0.055), c.suit], [capsuleBetween(E, Gp, 0.05), c.suit],
       [capsuleBetween(hip, knee, 0.078), c.suit], [capsuleBetween(knee, ank, 0.06), c.suit],
       [bx(0.1, 0.13, 0.24, ank.x, ank.y - 0.03, ank.z + 0.02), 0x101014]);
   }
   return mergeColored(parts);
 }
+const LITE_TYPES = ['sport', 'roadster', 'custom', 'touring', 'cross', 'sport', 'hyper'];
 
 // Carrosseries : profils latéraux extrudés (u vers l'avant, v vers le haut)
 const VEH = {
@@ -1745,7 +2124,8 @@ const Traffic = {
     const T = VEH[type], g = this.geos[type];
     const group = new THREE.Group(); group.rotation.order = 'YXZ';
     const moto = T.cat === 'moto';
-    const body = new THREE.Mesh(moto ? makeLiteBike(MOTO_LIVERIES[i % MOTO_LIVERIES.length]) : g.body, moto ? this.liteMat : this.bodyMat(T.colors[0]));
+    const bikeType = moto ? LITE_TYPES[i % LITE_TYPES.length] : null;
+    const body = new THREE.Mesh(moto ? makeLiteBike(MOTO_LIVERIES[i % MOTO_LIVERIES.length], bikeType) : g.body, moto ? this.liteMat : this.bodyMat(T.colors[0]));
     body.castShadow = true;
     const lights = new THREE.Mesh(g.lights, this.lightMat);
     const bl = new THREE.Mesh(g.bl, this.blinkMat), br = new THREE.Mesh(g.br, this.blinkMat);
@@ -1754,7 +2134,7 @@ const Traffic = {
     bl.visible = br.visible = false;
     group.add(shadow, body, lights, bl, br); group.visible = false; scene.add(group);
     if (!moto) for (const c of T.colors) this.bodyMat(c);
-    return { type, T, group, body, bl, br, active: false, s: 0, d: 0, lane: 0, dir: 1, speed: 0, desired: 0, spin: 0, wreck: 0, wreckH: 0, wreckVy: 0, wrX: 0, wrZ: 0, wrSpin: 0,
+    return { type, T, group, body, bl, br, bike: bikeType ? bikeSpec(bikeType) : null, active: false, s: 0, d: 0, lane: 0, dir: 1, speed: 0, desired: 0, spin: 0, wreck: 0, wreckH: 0, wreckVy: 0, wrX: 0, wrZ: 0, wrSpin: 0,
              fromD: 0, toD: 0, laneT: 0, changing: false, blinkT: 0, blinkSide: 0, changeTimer: 0, targetLane: 0,
              nm: false, lastSide: 0, hl: T.len / 2, hw: T.wid / 2, h: T.hgt };
   },
@@ -1914,8 +2294,12 @@ const Traffic = {
       if (!v.active) continue;
       const T = v.T, moto = T.cat === 'moto';
       v.group.updateMatrix();
+      if (moto) {
+        for (const w of [v.bike.wheels.f, v.bike.wheels.r]) Wheels.add(true, v.group.matrix, 0, wheelY(w), w.z, wheelY(w), w.w, v.spin);
+        continue;
+      }
       for (const z of T.wz) {
-        if (moto) Wheels.add(true, v.group.matrix, 0, T.wr, z, T.wr, T.ww, v.spin);
+        if (moto) continue;
         else for (const sx of SIDES) Wheels.add(false, v.group.matrix, sx * T.track, T.wr, z, T.wr, T.ww, v.spin);
       }
     }
@@ -1948,7 +2332,7 @@ const Traffic = {
       if (Math.abs(ds) > 16) { v.lastSide = side; continue; }
       const ovS = Math.abs(ds) - (v.hl + 1.0), ovD = Math.abs(dd) - (v.hw + 0.35);
       if (ovS < 0 && ovD < 0 && p.h < v.h - 0.2 && p.invuln <= 0) {
-        if (p.turboT > 0) { this.wreck(v); Scoring.destroy('TURBO SMASH', 300); continue; }
+        if (p.turboT > 0 || Settings.god) { this.wreck(v); Scoring.destroy(Settings.god ? 'GOD SMASH' : 'TURBO SMASH', 300); continue; }
         const rel = pv - v.dir * v.speed;
         if (Math.abs(rel) > CONFIG.crashRelSpeed) { p.crash('car'); return; }
         p.v = Math.min(p.v * 0.6, Math.max(0, v.dir * v.speed));
@@ -2016,11 +2400,12 @@ const Race = {
     this.mat = new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 0.45, roughness: 0.3 });
     for (let i = 0; i < CONFIG.race.racers; i++) {
       const g = new THREE.Group(); g.rotation.order = 'YXZ';
-      const body = new THREE.Mesh(makeLiteBike(MOTO_LIVERIES[i % MOTO_LIVERIES.length]), this.mat);
+      const rtype = i % 3 === 2 ? 'hyper' : 'sport';
+      const body = new THREE.Mesh(makeLiteBike(MOTO_LIVERIES[i % MOTO_LIVERIES.length], rtype), this.mat);
       body.castShadow = true;
       const sh = new THREE.Mesh(Traffic.shadowGeo, Traffic.shadowMat); sh.scale.set(0.9, 1, 2.3); sh.position.y = 0.03; sh.renderOrder = 1;
       g.add(sh, body); g.visible = false; scene.add(g);
-      this.racers.push({ name: RACER_NAMES[i % RACER_NAMES.length], group: g, s: 0, d: 0, v: 0, td: 0, latV: 0, lean: 0, spin: 0,
+      this.racers.push({ name: RACER_NAMES[i % RACER_NAMES.length], group: g, bike: bikeSpec(rtype), s: 0, d: 0, v: 0, td: 0, latV: 0, lean: 0, spin: 0,
         skill: 1, decideT: 0, nitroT: 0, cool: 0, finished: false, time: 0, stunT: 0, spinYaw: 0 });
     }
     this.gates = [this.makeGate(), this.makeGate()];
@@ -2178,14 +2563,13 @@ const Race = {
     if (!this.active) return;
     for (const r of this.racers) {
       r.group.updateMatrix();
-      Wheels.add(true, r.group.matrix, 0, 0.31, -0.72, 0.31, 0.14, r.spin);
-      Wheels.add(true, r.group.matrix, 0, 0.31, 0.7, 0.31, 0.17, r.spin);
+      for (const w of [r.bike.wheels.f, r.bike.wheels.r]) Wheels.add(true, r.group.matrix, 0, wheelY(w), w.z, wheelY(w), w.w, r.spin);
     }
   },
   results() {
     const pos = this.playerPos, t = this.playerTime;
     const prev = GameModes.best('race'), ms = Math.round(t * 1000), record = prev === 0 || ms < prev;
-    if (record) Store.set(GameModes.bestKey('race'), ms);
+    if (record && !Settings.god) Store.set(GameModes.bestKey('race'), ms);
     return {
       title: pos === 1 ? 'VICTOIRE !' : 'ARRIVÉE', record, recordText: 'NOUVEAU MEILLEUR TEMPS !',
       rows: [['POSITION', ordinal(pos) + ' / ' + (this.racers.length + 1)], ['TEMPS', fmtTime(t)],
@@ -2401,19 +2785,19 @@ const Weapons = {
     return best;
   },
   fire(p) {
-    if (this.missiles <= 0) { UI.msg('PLUS DE ROQUETTES', 'dim', 'ramasse une caisse orange'); return; }
+    if (this.missiles <= 0 && !Settings.god) { UI.msg('PLUS DE ROQUETTES', 'dim', 'ramasse une caisse orange'); return; }
     const m = this.proj.find(q => !q.active);
     if (!m) return;
-    this.missiles--;
+    if (!Settings.god) this.missiles--;
     m.active = true; m.s = p.s + 1.5; m.d = p.d; m.h = p.h + 1.0; m.v = Math.max(0, p.v) + CONFIG.weapons.missileSpeed;
     m.life = CONFIG.weapons.missileLife; m.target = this.findTarget(p); m.g.visible = true;
     AudioEngine.launch();
   },
   dropMine(p) {
-    if (this.mines <= 0) { UI.msg('PLUS DE MINES', 'dim', 'ramasse une caisse orange'); return; }
+    if (this.mines <= 0 && !Settings.god) { UI.msg('PLUS DE MINES', 'dim', 'ramasse une caisse orange'); return; }
     const m = this.mineList.find(q => !q.active);
     if (!m) return;
-    this.mines--;
+    if (!Settings.god) this.mines--;
     m.active = true; m.s = p.s - 2.5; m.d = p.d; m.armT = 0.6; m.g.visible = true;
     AudioEngine.blip(300);
   },
@@ -2509,75 +2893,25 @@ const Player = {
       boot: SM({ color: 0x101014, metalness: 0.1, roughness: 0.45 }),
     };
     this.M = M;
-    const C = this.chassis, U = (x, y, z) => new THREE.Vector3(x, y, z);
-    const cyl = new THREE.CylinderGeometry(1, 1, 1, 12);
-    const seg = (mat, r, a, b, parent) => { const m = new THREE.Mesh(cyl, mat); placeSeg(m, a, b, 1); m.scale.x = m.scale.z = r; parent.add(m); return m; };
-    const bar = (mat, w, dpt, a, b, parent) => { const m = new THREE.Mesh(this.unitBox || (this.unitBox = new THREE.BoxGeometry(1, 1, 1)), mat); placeSeg(m, a, b, 1); m.scale.x = w; m.scale.z = dpt; parent.add(m); return m; };
-    const add = (geo, mat, parent = C) => { const m = new THREE.Mesh(geo, mat); parent.add(m); return m; };
-
-    // --- Carénages (profils latéraux extrudés) ---
-    add(extrudeSide([[0.42, 0.60], [0.70, 0.62], [0.93, 0.74], [1.02, 0.86], [0.96, 0.98], [0.78, 1.05], [0.55, 1.03], [0.42, 0.9]], 0.5), M.paint);
-    add(extrudeSide([[0.10, 0.30], [0.45, 0.28], [0.70, 0.54], [0.62, 0.70], [0.40, 0.86], [0.10, 0.76], [0.0, 0.48]], 0.44), M.white);
-    add(extrudeSide([[0.44, 0.86], [0.40, 1.02], [0.22, 1.09], [0.0, 1.04], [-0.08, 0.92], [0.05, 0.82]], 0.42), M.paint);
-    add(extrudeSide([[-0.05, 0.96], [-0.18, 1.0], [-0.48, 1.02], [-0.5, 0.96], [-0.1, 0.9]], 0.3, 0.02), M.black);
-    add(extrudeSide([[-0.08, 0.86], [-0.45, 0.96], [-0.85, 1.1], [-0.95, 1.08], [-0.9, 1.02], [-0.55, 0.86], [-0.15, 0.74]], 0.28), M.paint);
-    add(extrudeSide([[0.78, 1.04], [0.66, 1.2], [0.52, 1.23], [0.5, 1.12], [0.58, 1.03]], 0.36, 0.015), M.glass);
-    add(extrudeSide([[0.55, 0.62], [0.72, 0.67], [0.9, 0.6], [0.87, 0.56], [0.72, 0.61], [0.58, 0.57]], 0.15, 0.015), M.paint);
-    add(extrudeSide([[-0.5, 0.62], [-0.62, 0.66], [-0.8, 0.62], [-0.78, 0.58], [-0.62, 0.61], [-0.52, 0.58]], 0.2, 0.015), M.black);
-    // --- Moteur, radiateur ---
-    add(mergeBoxes([[0.34, 0.3, 0.44, 0, 0.44, -0.18], [0.3, 0.22, 0.3, 0, 0.66, -0.32, 0xffffff, -0.35], [0.26, 0.1, 0.4, 0, 0.27, -0.12]]), M.dark);
-    add(mergeBoxes([[0.4, 0.3, 0.05, 0, 0.64, -0.5]]), M.carbon);
-    // --- Cadre double longeron, bras oscillant, amortisseur ---
-    for (const sx of SIDES) {
-      bar(M.metal, 0.05, 0.11, U(sx * 0.17, 0.9, -0.5), U(sx * 0.17, 0.52, 0.0), C);
-      bar(M.metal, 0.05, 0.09, U(sx * 0.12, 0.46, 0.02), U(sx * 0.12, 0.31, 0.7), this.model);
-      // Fourche inversée : fourreaux dorés, tubes sombres
-      seg(M.gold, 0.034, U(sx * 0.085, 0.62, -0.62), U(sx * 0.085, 0.95, -0.52), C);
-      seg(M.dark, 0.026, U(sx * 0.085, 0.31, -0.72), U(sx * 0.085, 0.64, -0.615), C);
-      // Guidons bracelets et poignées
-      seg(M.metal, 0.014, U(sx * 0.09, 0.92, -0.53), U(sx * 0.3, 0.9, -0.47), C);
-      seg(M.black, 0.021, U(sx * 0.27, 0.905, -0.48), U(sx * 0.36, 0.895, -0.455), C);
-      // Repose-pieds
-      seg(M.metal, 0.014, U(sx * 0.15, 0.52, 0.27), U(sx * 0.24, 0.52, 0.27), C);
-      // Rétroviseurs
-      seg(M.black, 0.008, U(sx * 0.2, 1.02, -0.74), U(sx * 0.27, 1.07, -0.72), C);
-      add(mergeBoxes([[0.11, 0.055, 0.04, sx * 0.29, 1.08, -0.72]]), M.paint);
-      // Étriers de frein
-      add(mergeBoxes([[0.04, 0.12, 0.08, sx * 0.07, 0.42, -0.63]]), M.gold, this.model);
-    }
-    add(mergeBoxes([[0.26, 0.04, 0.1, 0, 0.955, -0.52], [0.24, 0.035, 0.09, 0, 0.82, -0.56]]), M.metal);
-    seg(M.spring, 0.032, U(0, 0.48, 0.12), U(0, 0.8, -0.02), C);
-    // --- Échappement, chaîne ---
-    seg(M.metal, 0.025, U(0.1, 0.28, -0.35), U(0.16, 0.4, 0.22), C);
-    seg(M.carbon, 0.07, U(0.17, 0.42, 0.25), U(0.2, 0.62, 0.66), C);
-    seg(M.metal, 0.052, U(0.2, 0.62, 0.66), U(0.205, 0.64, 0.71), C);
-    bar(M.black, 0.02, 0.03, U(-0.13, 0.36, 0.0), U(-0.13, 0.33, 0.7), this.model);
-    // --- Feux, tableau de bord TFT, bandes néon ---
-    add(mergeBoxes([
-      [0.11, 0.05, 0.03, -0.1, 0.84, -0.99, 0xffffff], [0.11, 0.05, 0.03, 0.1, 0.84, -0.99, 0xffffff],
-      [0.13, 0.012, 0.02, -0.11, 0.9, -0.965, 0x19f0ff], [0.13, 0.012, 0.02, 0.11, 0.9, -0.965, 0x19f0ff],
-      [0.16, 0.035, 0.02, 0, 1.05, 0.955, 0xff1a2a],
-      [0.05, 0.03, 0.05, -0.21, 0.86, -0.86, 0xffa020], [0.05, 0.03, 0.05, 0.21, 0.86, -0.86, 0xffa020],
-      [0.04, 0.03, 0.05, -0.1, 0.84, 1.0, 0xffa020], [0.04, 0.03, 0.05, 0.1, 0.84, 1.0, 0xffa020],
-      [0.16, 0.09, 0.01, 0, 1.03, -0.58, 0x1a7090, 0.6],
-      [0.006, 0.02, 0.6, -0.226, 0.45, -0.25, 0xff2bd6], [0.006, 0.02, 0.6, 0.226, 0.45, -0.25, 0xff2bd6],
-      [0.004, 0.015, 0.45, -0.145, 0.93, -0.5, 0xff2bd6], [0.004, 0.015, 0.45, 0.145, 0.93, -0.5, 0xff2bd6],
-    ]), new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }));
-    add(mergeBoxes([[0.18, 0.12, 0.02, 0, 0.8, 1.02, 0xffffff, -0.3]]), M.white);
-    // --- Roues ---
-    this.wheelF = this.makeWheel(M, 0.12, 0.25, true); this.wheelF.position.set(0, 0.31, -0.72);
-    this.wheelR = this.makeWheel(M, 0.17, 0.235, false); this.wheelR.position.set(0, 0.31, 0.7);
-    this.model.add(this.wheelF, this.wheelR);
-    // --- Flamme de nitro ---
+    const C = this.chassis;
+    M.accent = SM({ color: 0xeef0f4, metalness: 0.3, roughness: 0.28 });
+    M.frame = M.accent;
+    M.chrome = SM({ color: 0xe4e8ee, metalness: 1, roughness: 0.08 });
+    M.seat = SM({ color: 0x141416, metalness: 0.05, roughness: 0.55 });
+    M.leather = SM({ color: 0x4a2e1c, metalness: 0.05, roughness: 0.5 });
+    this.glowMat = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false });
+    // Groupes reconstruits à chaque changement de moto : partie suspendue et roues/bras oscillant
+    this.bikeGroup = new THREE.Group(); C.add(this.bikeGroup);
+    this.unsprung = new THREE.Group(); this.model.add(this.unsprung);
+    // --- Flamme de nitro / turbo ---
     const flameGeo = new THREE.ConeGeometry(0.06, 0.8, 10); flameGeo.rotateX(Math.PI / 2);
     this.flame = new THREE.Mesh(flameGeo, new THREE.MeshBasicMaterial({ color: 0x40c8ff, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
-    this.flame.position.set(0.205, 0.66, 1.1); this.flame.visible = false;
+    this.flame.visible = false;
     C.add(this.flame);
-    // --- Halos (phare, feu arrière) et ombre au sol ---
-    const hp = new Float32Array([-0.1, 0.84, -1.05, 0.1, 0.84, -1.05, 0, 1.05, 1.0]);
-    const hc = new Float32Array([1, 0.95, 0.85, 1, 0.95, 0.85, 1, 0.1, 0.15]);
+    // --- Halos (phares, feu arrière) et ombre au sol ---
     const hg = new THREE.BufferGeometry();
-    hg.setAttribute('position', new THREE.BufferAttribute(hp, 3)); hg.setAttribute('color', new THREE.BufferAttribute(hc, 3));
+    hg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3));
+    hg.setAttribute('color', new THREE.BufferAttribute(new Float32Array([1, 0.95, 0.85, 1, 0.95, 0.85, 1, 0.1, 0.15]), 3));
     this.halos = new THREE.Points(hg, new THREE.PointsMaterial({ size: 0.9, map: glowTex, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
     C.add(this.halos);
     this.shadow = new THREE.Mesh(Traffic.shadowGeo, Traffic.shadowMat);
@@ -2585,9 +2919,9 @@ const Player = {
     this.root.add(this.shadow);
     // --- Phare (SpotLight) ---
     this.headLight = new THREE.SpotLight(0xfff0d8, 220, 120, 0.5, 0.55, 1);
-    this.headLight.position.set(0, 0.85, -1.0);
     this.headLight.target.position.set(0, 0, -22);
     C.add(this.headLight, this.headLight.target);
+    this.setBike(Settings.bike);
     this.buildRider(M);
     this.root.traverse(o => { if (o.isMesh && o !== this.shadow && !(o.material && o.material.transparent)) o.castShadow = true; });
   },
@@ -2595,33 +2929,100 @@ const Player = {
   gesture(name, dur, side) { this.gest = name; this.gestT = dur; this.gestSide = side || 1; },
   activateTurbo() {
     if (this.turboT > 0) return;
-    if (this.turboCharges <= 0) { UI.msg('PAS DE TURBO', 'dim', 'ramasse un bonus bleu'); return; }
-    this.turboCharges--; this.turboT = CONFIG.turbo.duration;
+    if (this.turboCharges <= 0 && !Settings.god) { UI.msg('PAS DE TURBO', 'dim', 'ramasse un bonus bleu'); return; }
+    if (!Settings.god) this.turboCharges--;
+    this.turboT = CONFIG.turbo.duration;
     AudioEngine.nitroBurst(); AudioEngine.launch(); CameraRig.shake(0.4);
     UI.msg('TURBO !', 'yel', 'vitesse max ' + CONFIG.turbo.kmh + ' km/h · écrase le trafic');
   },
   applyLivery(day) {
     const M = this.M;
-    M.paint.color.setHex(day ? 0xc4101e : 0x0b9fe8);
+    const L = (this.T || BIKES.sport).livery;
+    M.paint.color.setHex(day ? L.day[0] : L.night[0]);
+    if (M.accent) M.accent.color.setHex(day ? L.day[1] : L.night[1]);
     M.neon.color.setHex(day ? 0x2a2a2e : 0x19f0ff);
     M.suit.color.setHex(day ? 0xf0f0f4 : 0x1c2040);
     M.suit2.color.setHex(day ? 0xd80f26 : 0x0b9fe8);
     this.headLight.intensity = day ? 0 : 220;
     this.halos.visible = !day;
   },
-  makeWheel(M, width, R, front) {
-    const g = new THREE.Group();
-    const tire = new THREE.Mesh(new THREE.TorusGeometry(R, width * 0.5, 12, 36), M.tire); tire.rotation.y = Math.PI / 2;
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(R - width * 0.42, 0.016, 8, 36), M.rim); rim.rotation.y = Math.PI / 2;
-    const stripe = new THREE.Mesh(new THREE.TorusGeometry(R - width * 0.42 + 0.012, 0.004, 4, 36), M.neon); stripe.rotation.y = Math.PI / 2;
-    const sl = (R - width * 0.42) * 2;
-    const spokes = new THREE.Mesh(mergeBoxes([[0.02, sl, 0.035, 0, 0, 0, 0xffffff, 0], [0.02, sl, 0.035, 0, 0, 0, 0xffffff, Math.PI / 3], [0.02, sl, 0.035, 0, 0, 0, 0xffffff, 2 * Math.PI / 3]]), M.rim);
+  // Change de moto : reconstruit la carrosserie, les roues, et adapte pilote, physique et effets
+  setBike(type) {
+    if (!BIKES[type]) type = 'sport';
+    this.bikeType = type; this.T = BIKES[type]; this.RP = this.T.rider;
+    const spec = bikeSpec(type), M = this.M;
+    for (const g of [this.bikeGroup, this.unsprung]) while (g.children.length) { const c = g.children.pop(); if (c.geometry) c.geometry.dispose(); }
+    const groups = {};
+    for (const q of spec.parts) { const k = q.m + (q.u ? '|u' : ''); (groups[k] = groups[k] || []).push([q.g, 0xffffff]); }
+    for (const k in groups) {
+      const [m, u] = k.split('|');
+      const mesh = new THREE.Mesh(mergeColored(groups[k]), M[m] || M.dark);
+      mesh.castShadow = !(M[m] && M[m].transparent);
+      (u ? this.unsprung : this.bikeGroup).add(mesh);
+    }
+    this.bikeGroup.add(new THREE.Mesh(mergeBoxes(spec.glow), this.glowMat));
+    const wf = spec.wheels.f, wr = spec.wheels.r;
+    this.wheelF = this.makeWheel(M, wf, true); this.wheelF.position.set(0, wheelY(wf), wf.z);
+    this.wheelR = this.makeWheel(M, wr, false); this.wheelR.position.set(0, wheelY(wr), wr.z);
+    this.unsprung.add(this.wheelF, this.wheelR);
+    this.wheelRad = wheelY(wr);
+    this.wheelPivot.position.z = wr.z; this.model.position.z = -wr.z;
+    this.flame.position.set(spec.flame[0], spec.flame[1], spec.flame[2] + 0.4);
+    const hp = this.halos.geometry.attributes.position.array, h1 = spec.head[0], h2 = spec.head[1] || spec.head[0];
+    hp.set([h1[0], h1[1], h1[2], h2[0], h2[1], h2[2], spec.tail[0], spec.tail[1], spec.tail[2]]);
+    this.halos.geometry.attributes.position.needsUpdate = true; this.halos.geometry.computeBoundingSphere();
+    this.headLight.position.set(spec.lamp[0], spec.lamp[1], spec.lamp[2]);
+    this.shadow.scale.z = (wr.z - wf.z) + 1.0;
+    if (this.realMesh) { this.chassis.remove(this.realMesh); this.realMesh = null; }
+    const real = RealModels.models[type];
+    this.bikeGroup.visible = this.unsprung.visible = !real;
+    if (real) {
+      const m = real.clone(true), wrap = new THREE.Group(), box = new THREE.Box3(), size = new THREE.Vector3();
+      wrap.add(m);
+      m.updateMatrixWorld(true); box.setFromObject(m); box.getSize(size);
+      if (size.x > size.z) m.rotation.y = Math.PI / 2;
+      if (RealModels.flip[type]) m.rotation.y += Math.PI;
+      m.updateMatrixWorld(true); box.setFromObject(m);
+      const len = Math.max(0.01, box.max.z - box.min.z), target = (wr.z - wf.z) + wheelY(wf) + wheelY(wr);
+      m.position.set(-(box.min.x + box.max.x) / 2, -box.min.y, -(box.min.z + box.max.z) / 2);
+      wrap.scale.setScalar(target / len);
+      wrap.position.set(0, 0, (wf.z + wr.z) / 2);
+      this.realMesh = wrap; this.chassis.add(wrap);
+    }
+    if (this.rider) this.attachRider();
+    this.applyLivery(Theme.isDay());
+  },
+  makeWheel(M, spec, front) {
+    const width = spec.w, R = spec.R, g = new THREE.Group();
+    const tire = new THREE.Mesh(new THREE.TorusGeometry(R, width * 0.5, 14, 40), M.tire); tire.rotation.y = Math.PI / 2;
+    const rr = R - width * 0.42;
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(rr, 0.016, 8, 40), spec.style === 'cast' ? M.rim : M.chrome); rim.rotation.y = Math.PI / 2;
+    g.add(tire, rim);
+    if (spec.style === 'cast') {
+      const stripe = new THREE.Mesh(new THREE.TorusGeometry(rr + 0.012, 0.004, 4, 40), M.neon); stripe.rotation.y = Math.PI / 2;
+      const sl = rr * 2;
+      g.add(stripe, new THREE.Mesh(mergeBoxes([[0.02, sl, 0.035, 0, 0, 0, 0xffffff, 0], [0.02, sl, 0.035, 0, 0, 0, 0xffffff, Math.PI / 3], [0.02, sl, 0.035, 0, 0, 0, 0xffffff, 2 * Math.PI / 3]]), M.rim));
+    } else if (spec.style === 'wire') {
+      // Roue à rayons : 18 rayons fins croisés
+      const sp = [];
+      for (let k = 0; k < 9; k++) sp.push([0.006, rr * 2, 0.008, (k % 2 ? 1 : -1) * 0.025, 0, 0, 0xffffff, k * Math.PI / 9]);
+      g.add(new THREE.Mesh(mergeBoxes(sp), M.chrome));
+    } else {
+      const dg = new THREE.CylinderGeometry(rr, rr, width * 0.6, 32); dg.rotateZ(Math.PI / 2);
+      g.add(new THREE.Mesh(dg, M.chrome));
+    }
+    if (spec.knobs) {
+      // Pneu à crampons (cross)
+      const kb = [], Rk = R + width * 0.45;
+      for (let k = 0; k < 30; k++) { const a = k / 30 * TAU; kb.push([width * 0.95, 0.028, 0.045, (k % 2 ? 0.015 : -0.015), Math.cos(a) * Rk, Math.sin(a) * Rk, 0xffffff, -a]); }
+      g.add(new THREE.Mesh(mergeBoxes(kb), M.tire));
+    }
     const hubGeo = new THREE.CylinderGeometry(0.05, 0.05, width * 0.9, 12); hubGeo.rotateZ(Math.PI / 2);
-    const hub = new THREE.Mesh(hubGeo, M.metal);
-    g.add(tire, rim, stripe, spokes, hub);
+    g.add(new THREE.Mesh(hubGeo, M.metal));
     const discR = front ? 0.15 : 0.11;
     const discGeo = new THREE.CylinderGeometry(discR, discR, 0.008, 28); discGeo.rotateZ(Math.PI / 2);
-    for (const x of front ? [-0.07, 0.07] : [-0.07]) { const d = new THREE.Mesh(discGeo, M.metal); d.position.x = x; g.add(d); }
+    for (const x of spec.discs === 2 ? [-0.07, 0.07] : [-0.07]) { const d = new THREE.Mesh(discGeo, M.metal); d.position.x = x; g.add(d); }
+    g.traverse(o => { if (o.isMesh) o.castShadow = true; });
     return g;
   },
   buildRider(M) {
@@ -2666,21 +3067,22 @@ const Player = {
     G.back += ((this.gest === 'back' && this.gestT > 0 ? 1 : 0) - G.back) * kk;
     G.stand += ((this.air ? 1 : 0) - G.stand) * kk;
     G.foot += ((sp < 1.2 && !this.air ? 1 : 0) - G.foot) * (1 - Math.exp(-5 * dt));
-    const tuckT = clamp(0.2 + sr * 0.65 + (this.nitroOn ? 0.25 : 0) + this.brakeIn * 0.15 - this.wheelie * 0.9, 0, 1) * (1 - G.stand * 0.6);
+    const RP = this.RP;
+    const tuckT = clamp(RP.tuck0 + sr * RP.tuckSpeed + (this.nitroOn ? 0.25 : 0) + this.brakeIn * 0.15 - this.wheelie * 0.9, 0, 1) * (1 - G.stand * 0.6);
     this.tuck = damp(this.tuck, tuckT, 4, dt);
-    const maxLean = CONFIG.maxLeanDeg * DEG;
+    const maxLean = this.T.stats.lean * DEG;
     this.hang = damp(this.hang, clamp(-this.lean / maxLean, -1, 1), 6, dt);
     const r = this.rider, hg = this.hang, ah = Math.abs(hg);
-    r.position.set(hg * 0.15, 1.06 - ah * 0.04 - this.tuck * 0.02 + G.stand * 0.2, 0.22 - this.tuck * 0.04 - G.stand * 0.04);
-    this.torso.rotation.set(-(0.5 + this.tuck * 0.5) * (1 - G.stand * 0.4), this.gestSide * G.back * 0.35, -hg * 0.28);
-    this.head.rotation.set(0.3 + this.tuck * 0.5, -this.gestSide * (G.look * 0.9 + G.back * 1.3), hg * 0.2);
+    r.position.set(hg * 0.15, RP.hip[0] - ah * 0.04 - this.tuck * 0.02 + G.stand * 0.2, RP.hip[1] - this.tuck * 0.04 - G.stand * 0.04);
+    this.torso.rotation.set(-(RP.torso + this.tuck * RP.tuckAmt) * (1 - G.stand * 0.4), this.gestSide * G.back * 0.35, -hg * 0.28);
+    this.head.rotation.set(Math.max(0, RP.torso + this.tuck * RP.tuckAmt) * 0.75, -this.gestSide * (G.look * 0.9 + G.back * 1.3), hg * 0.2);
     this.torso.updateMatrix();
     const rp = r.position;
     for (const sx of SIDES) {
       const L = this.limbs[sx];
       // Bras : épaule -> coude -> poignée
       _v1.set(sx * 0.19, 0.46, 0).applyMatrix4(this.torso.matrix);
-      _v2.set(sx * 0.33 - rp.x, 0.9 - rp.y, -0.47 - rp.z);
+      _v2.set(sx * RP.grip[0] - rp.x, RP.grip[1] - rp.y, RP.grip[2] - rp.z);
       _v3.lerpVectors(_v1, _v2, 0.5); _v3.x += sx * 0.1; _v3.y -= 0.05; _v3.z += 0.04;
       if (sx < 0 && G.fist > 0.01) {
         _v4.set(_v1.x - 0.12, _v1.y + 0.56, _v1.z - 0.04); _v2.lerp(_v4, G.fist);
@@ -2692,8 +3094,8 @@ const Player = {
       // Jambes : hanche -> genou (sorti à l'intérieur du virage) -> repose-pied
       const inside = Math.sign(hg) === sx ? ah : 0;
       _v1.set(sx * 0.11, -0.03, 0.02);
-      _v3.set(sx * (0.24 + inside * 0.16) - rp.x, 0.82 - inside * 0.05 - rp.y, -0.1 - rp.z);
-      _v2.set(sx * 0.2 - rp.x, 0.56 - rp.y, 0.27 - rp.z);
+      _v3.set(sx * (RP.knee[0] + inside * 0.16) - rp.x, RP.knee[1] - inside * 0.05 - rp.y, RP.knee[2] - rp.z);
+      _v2.set(sx * RP.peg[0] - rp.x, RP.peg[1] - rp.y, RP.peg[2] - rp.z);
       if (G.foot > 0.01) {
         // À l'arrêt, le pilote pose les pieds au sol
         _v4.set(sx * 0.42 - rp.x, 0.07 - rp.y, -0.02 - rp.z); _v2.lerp(_v4, G.foot);
@@ -2718,7 +3120,7 @@ const Player = {
   },
   attachRider() {
     this.chassis.add(this.rider);
-    this.rider.position.set(0, 1.06, 0.22); this.rider.rotation.set(0, 0, 0);
+    this.rider.position.set(0, this.RP.hip[0], this.RP.hip[1]); this.rider.rotation.set(0, 0, 0);
     this.rider.visible = CameraRig.mode === 0;
   },
   respawn(manual) {
@@ -2734,6 +3136,8 @@ const Player = {
     this.applyTransform();
   },
   crash(reason) {
+    // Mode GOD : aucune chute, simple secousse
+    if (Settings.god && Game.state === 'PLAYING') { this.v *= 0.8; this.wheelieTime = 0; CameraRig.shake(0.3); return; }
     if (this.crashed) return;
     this.crashed = true; this.crashT = 0; this.crashHeading = this.heading;
     this.rider.visible = true;
@@ -2748,7 +3152,7 @@ const Player = {
     Game.onPlayerCrash(reason);
   },
   update(dt, ctl) {
-    const C = CONFIG, vmax = C.maxSpeedKmh * KMH, vnit = C.nitroSpeedKmh * KMH;
+    const C = CONFIG, B = this.T.stats, vmax = B.vmax * KMH, vnit = B.vmax * 4 / 3 * KMH;
     if (this.crashed) { this.updateCrash(dt); return; }
     if (this.invuln > 0) this.invuln -= dt;
     this.throttle = ctl.throttle; this.brakeIn = ctl.brake;
@@ -2756,19 +3160,19 @@ const Player = {
     const wantNitro = ctl.nitro && this.nitro > 0.02 && this.v > 3;
     if (wantNitro && !this.nitroOn) AudioEngine.nitroBurst();
     this.nitroOn = wantNitro;
-    if (this.nitroOn) this.nitro = Math.max(0, this.nitro - C.nitroDrain * dt);
+    if (this.nitroOn && !Settings.god) this.nitro = Math.max(0, this.nitro - C.nitroDrain * dt);
     if (this.turboT > 0) this.turboT = Math.max(0, this.turboT - dt);
     const turbo = this.turboT > 0, vtur = C.turbo.kmh * KMH;
     const top = turbo ? vtur : this.nitroOn ? vnit : vmax;
     // Longitudinal (le grip baisse un peu sur l'angle : on accélère moins fort penché)
-    const leanF = 1 - 0.35 * Math.min(1, Math.abs(this.lean) / (C.maxLeanDeg * DEG));
+    const leanF = 1 - 0.35 * Math.min(1, Math.abs(this.lean) / (B.lean * DEG));
     let acc = 0;
     if (this.v > top + 0.5) acc -= 6;
-    else if (ctl.throttle > 0.01 && this.v > -0.5) acc += C.accel * ctl.throttle * leanF * (0.3 + 0.7 * Math.sqrt(clamp(1 - this.v / top, 0, 1)));
+    else if (ctl.throttle > 0.01 && this.v > -0.5) acc += B.accel * ctl.throttle * leanF * (0.3 + 0.7 * Math.sqrt(clamp(1 - this.v / top, 0, 1)));
     if (this.nitroOn) acc += C.nitroAccel * clamp(1 - this.v / vnit, 0, 1);
     if (turbo) acc += C.turbo.accel * clamp(1 - this.v / vtur, 0, 1);
     const reversing = ctl.brake > 0.01 && this.v <= 0.5 && ctl.throttle < 0.01;
-    if (ctl.brake > 0.01) { if (this.v > 0.5) acc -= C.brake * ctl.brake * leanF; else if (reversing) acc -= 4 * ctl.brake; }
+    if (ctl.brake > 0.01) { if (this.v > 0.5) acc -= B.brake * ctl.brake * leanF; else if (reversing) acc -= 4 * ctl.brake; }
     if (!this.air) this.v += acc * dt;
     if (ctl.throttle < 0.01 && !reversing) {
       const fr = (this.air ? 0 : C.coastDecel) + C.dragCoef * this.v * this.v;
@@ -2777,15 +3181,15 @@ const Player = {
     this.v = clamp(this.v, -C.reverseMax, Math.max(vnit, vtur) + 5);
     // Direction : l'entrée commande l'angle d'inclinaison, l'angle produit le virage
     this.steer += clamp(ctl.steer - this.steer, -C.steerRamp * dt, C.steerRamp * dt);
-    const sp = Math.max(0, this.v), sr = sp / vmax, gEff = 9.81 * C.grip;
-    const maxLean = C.maxLeanDeg * DEG * clamp(sp / 14, 0, 1);
+    const sp = Math.max(0, this.v), sr = sp / vmax, gEff = 9.81 * B.grip;
+    const maxLean = B.lean * DEG * clamp(sp / 14, 0, 1);
     if (!this.air) {
       const curv = (Road.theta(this.s + 1) - Road.theta(this.s - 1)) * 0.5;
       const leanRoad = -Math.atan(curv * sp * sp / gEff);
       const assist = clamp((this.psi + this.yawRate * C.assistDamp) * C.assistGain, -0.6, 0.6);
       const w = Math.abs(this.steer);
       const target = clamp(lerp(leanRoad + assist, -this.steer * maxLean, w), -maxLean, maxLean);
-      const rate = C.leanRate * (1 - 0.35 * sr);
+      const rate = B.leanRate * (1 - 0.35 * sr);
       this.lean += clamp((target - this.lean) * C.leanResponse, -rate, rate) * dt;
       let yr = gEff * Math.tan(-this.lean) / Math.max(sp, 4);
       const lowF = clamp(1 - sp / 7, 0, 1);
@@ -2796,7 +3200,7 @@ const Player = {
       }
       this.yawRate = clamp(yr, -C.maxYawRate, C.maxYawRate);
       this.wobbleT += dt * (5 + sr * 6);
-      this.psi += (this.yawRate + Math.sin(this.wobbleT) * Math.sin(this.wobbleT * 0.37) * C.wobble * sr * sr * sr) * dt;
+      this.psi += (this.yawRate + Math.sin(this.wobbleT) * Math.sin(this.wobbleT * 0.37) * B.wobble * sr * sr * sr) * dt;
       this.psi = clamp(this.psi, -1.1, 1.1);
     } else {
       // En l'air : la moto garde son cap mais se déplace latéralement avec les flèches
@@ -2832,7 +3236,7 @@ const Player = {
         const r0 = this.onRamp; this.onRamp = null;
         if (this.s >= r0.s + r0.len - 0.6 && this.v > 6) {
           const ang = Math.atan2(r0.h, r0.len);
-          this.vy = this.v * Math.sin(ang) * 1.15 + 2.5; this.h = r0.h;
+          this.vy = (this.v * Math.sin(ang) * 1.15 + 2.5) * B.jump; this.h = r0.h;
           this.air = true; this.airTime = 0; this.airSpin = 0;
         } else this.h = 0;
       } else this.h = 0;
@@ -2879,7 +3283,7 @@ const Player = {
     else if (this.onRamp) pitchT = Math.atan2(this.onRamp.h, this.onRamp.len);
     else pitchT = Math.atan(Road.slope(this.s));
     this.pitch = damp(this.pitch, pitchT, 12, dt);
-    const spin = this.v / 0.31 * dt;
+    const spin = this.v / this.wheelRad * dt;
     this.wheelF.rotation.x -= spin; this.wheelR.rotation.x -= spin;
     this.flame.visible = this.nitroOn || turbo;
     if (this.flame.visible) {
@@ -3144,7 +3548,7 @@ const UI = {
   init() {
     const ids = ['menu', 'hud', 'pause', 'over', 'modeList', 'vol', 'volVal', 'vol2', 'hScore', 'hMult', 'hCombo', 'hDist', 'hBest',
       'hLives', 'hBiome', 'hSpeed', 'hGear', 'hNeedle', 'hGears', 'hNitro', 'hNitroBox', 'hLean', 'hWarn', 'msgs', 'vignette', 'flash',
-      'oRecord', 'oTitle', 'oStats', 'hRace', 'hPos', 'hPosOf', 'hRaceInfo', 'hProg', 'hTurbo', 'hTurboBar', 'hMis', 'hMine', 'hPick', 'cb_turbo', 'cb_rocket', 'cb_mine'];
+      'oRecord', 'oTitle', 'oStats', 'hRace', 'hPos', 'hPosOf', 'hRaceInfo', 'hProg', 'hTurbo', 'hTurboBar', 'hMis', 'hMine', 'hPick', 'cb_turbo', 'cb_rocket', 'cb_mine', 'hGod'];
     for (const id of ids) this.el[id] = document.getElementById(id);
     for (let i = 0; i < 6; i++) {
       const m = document.createElement('div'); m.className = 'msg';
@@ -3173,6 +3577,25 @@ const UI = {
     opt('rSharp', () => Theme.setRetro(false));
     opt('qLow', () => { Settings.quality = 'low'; Settings.save(); Settings.applyQuality(); Game.setupWorld(); });
     opt('qHigh', () => { Settings.quality = 'high'; Settings.save(); Settings.applyQuality(); Game.setupWorld(); });
+    const mFile = document.getElementById('mFile');
+    document.getElementById('mImport').onclick = () => { AudioEngine.init(); mFile.click(); };
+    mFile.onchange = async () => {
+      const f = mFile.files && mFile.files[0]; mFile.value = '';
+      if (!f) return;
+      document.getElementById('mInfo').textContent = 'chargement de ' + f.name + '…';
+      const ok = await RealModels.importFile(Settings.bike, f);
+      if (ok) { Player.setBike(Settings.bike); AudioEngine.blip(880); } else document.getElementById('mInfo').textContent = 'fichier illisible : il faut un .glb valide';
+      if (ok) this.buildGarage();
+    };
+    document.getElementById('mFlip').onclick = () => { RealModels.toggleFlip(Settings.bike); Player.setBike(Settings.bike); AudioEngine.blip(700); };
+    document.getElementById('mRemove').onclick = async () => { await RealModels.remove(Settings.bike); Player.setBike(Settings.bike); this.buildGarage(); AudioEngine.blip(400); };
+    opt('qUltra', () => { Settings.quality = 'ultra'; Settings.save(); Settings.applyQuality(); Game.setupWorld(); });
+    opt('godOn', () => { Settings.god = true; Settings.save(); this.buildGarage(); });
+    opt('godOff', () => {
+      Settings.god = false;
+      if (!Progress.unlocked(Settings.bike)) { Settings.bike = 'sport'; Player.setBike('sport'); }
+      Settings.save(); this.buildGarage();
+    });
     document.querySelectorAll('input.set').forEach(inp => inp.addEventListener('input', () => {
       Settings[inp.dataset.key] = parseInt(inp.value, 10); Settings.save(); this.syncSettings();
     }));
@@ -3190,7 +3613,11 @@ const UI = {
     document.getElementById('rRetro').classList.toggle('on', Theme.retro);
     document.getElementById('rSharp').classList.toggle('on', !Theme.retro);
     document.getElementById('qLow').classList.toggle('on', !Settings.isHigh());
-    document.getElementById('qHigh').classList.toggle('on', Settings.isHigh());
+    document.getElementById('qHigh').classList.toggle('on', Settings.quality === 'high');
+    document.getElementById('qUltra').classList.toggle('on', Settings.isUltra());
+    document.getElementById('vramTxt').textContent = Settings.isUltra() ? '≈ 512 Mo de mémoire vidéo' : Settings.isHigh() ? '≈ 200 Mo de mémoire vidéo' : '≈ 80 Mo de mémoire vidéo';
+    document.getElementById('godOn').classList.toggle('on', !!Settings.god);
+    document.getElementById('godOff').classList.toggle('on', !Settings.god);
   },
   syncSettings() {
     document.querySelectorAll('input.set').forEach(inp => { inp.value = Settings[inp.dataset.key]; });
@@ -3222,6 +3649,32 @@ const UI = {
     g.font = 'bold 12px ui-monospace, monospace'; g.fillStyle = '#aab';
     g.fillText('x1000 rpm', cx, cx - R * 0.32);
   },
+  // Garage : niveau, XP et choix de la moto (les modèles se débloquent avec les niveaux)
+  buildGarage() {
+    const cur = BIKES[Settings.bike].name, has = !!RealModels.models[Settings.bike];
+    document.getElementById('mInfo').textContent = (has ? 'modèle réel chargé pour ' : 'aucun modèle réel pour ') + cur + ' · fichier .glb (Sketchfab, CGTrader…)';
+    document.getElementById('mFlip').disabled = document.getElementById('mRemove').disabled = !has;
+    const lv = Progress.level(), a = Progress.need(lv), b = Progress.need(lv + 1);
+    document.getElementById('lvlNum').textContent = lv;
+    document.getElementById('lvlTxt').textContent = Progress.xp.toLocaleString('fr-FR') + ' / ' + b.toLocaleString('fr-FR') + ' XP';
+    document.getElementById('lvlBar').style.width = (clamp((Progress.xp - a) / (b - a), 0, 1) * 100) + '%';
+    const list = document.getElementById('bikeList'); list.innerHTML = '';
+    for (const type of BIKE_ORDER) {
+      const B = BIKES[type], st = B.stats, ok = Progress.unlocked(type), sel = Settings.bike === type;
+      const bars = [['VITESSE', st.vmax / 300], ['ACCÉL.', st.accel / 18.5], ['MANIAB.', (st.lean / 54 + st.leanRate / 4.2) / 2], ['SAUT', st.jump / 1.4]]
+        .map(([l, v]) => `<div class="st"><span>${l}</span><i style="--v:${Math.round(clamp(v, 0, 1) * 100)}%"></i></div>`).join('');
+      const el = document.createElement('button');
+      el.className = 'bike' + (sel ? ' sel' : '') + (ok ? '' : ' lock');
+      el.innerHTML = `<b>${B.name}</b><small>${B.kind} · ${st.vmax} km/h</small>${bars}<div class="ft">${ok ? (sel ? '✔ SÉLECTIONNÉE' : 'CHOISIR') : '🔒 NIVEAU ' + B.level}</div>`;
+      el.onclick = () => {
+        AudioEngine.init();
+        if (!ok) { AudioEngine.blip(220); return; }
+        Settings.bike = type; Settings.save(); Player.setBike(type); AudioEngine.blip(880); this.buildGarage();
+      };
+      if (RealModels.models[type]) el.insertAdjacentHTML('beforeend', '<span class="real">MODÈLE RÉEL</span>');
+      list.appendChild(el);
+    }
+  },
   buildModes() {
     const list = this.el.modeList; list.innerHTML = '';
     for (const m of GameModes.list) {
@@ -3239,7 +3692,7 @@ const UI = {
   show(name) {
     for (const s of ['menu', 'pause', 'over']) this.el[s].classList.toggle('hidden', s !== name);
     this.el.hud.classList.toggle('hidden', !(name === 'hud' || name === 'pause'));
-    if (name === 'menu') this.buildModes();
+    if (name === 'menu') { this.buildModes(); this.buildGarage(); }
   },
   msg(text, cls, sub) {
     let m = null;
@@ -3289,12 +3742,15 @@ const UI = {
       for (let i = 0; i < kids.length; i++) kids[i].className = i === p.gear - 1 ? 'on' : '';
     }
     this.width('nitro', e.hNitro, p.nitro);
-    this.set('turbo', e.hTurbo, 'TURBO ×' + p.turboCharges);
+    const god = !!Settings.god;
+    if (this.last.god !== god) { this.last.god = god; e.hGod.classList.toggle('hidden', !god); }
+    this.set('turbo', e.hTurbo, 'TURBO ×' + (god ? '∞' : p.turboCharges));
     this.width('turboBar', e.hTurboBar, p.turboT / CONFIG.turbo.duration);
-    this.set('mis', e.hMis, 'ROQUETTES ×' + Weapons.missiles);
-    this.set('mine', e.hMine, 'MINES ×' + Weapons.mines);
+    this.set('mis', e.hMis, 'ROQUETTES ×' + (god ? '∞' : Weapons.missiles));
+    this.set('mine', e.hMine, 'MINES ×' + (god ? '∞' : Weapons.mines));
     for (const [id, n] of [['cb_turbo', p.turboCharges], ['cb_rocket', Weapons.missiles], ['cb_mine', Weapons.mines]]) {
-      if (this.last[id] !== n) { this.last[id] = n; e[id].textContent = n; e[id].parentElement.classList.toggle('off', n <= 0); }
+      const v = god ? '∞' : n;
+      if (this.last[id] !== v) { this.last[id] = v; e[id].textContent = v; e[id].parentElement.classList.toggle('off', !god && n <= 0); }
     }
     const nk = p.crashed ? null : Pickups.nearest(p);
     let hint = '';
@@ -3329,10 +3785,12 @@ const Game = {
   init() {
     AudioEngine.volume = clamp((parseInt(Store.get('rush32_volume', '70'), 10) || 0) / 100, 0, 1);
     Theme.load();
-    Settings.load();
+    Settings.load(); Progress.load();
+    if (!BIKES[Settings.bike] || !Progress.unlocked(Settings.bike)) Settings.bike = 'sport';
     if (GPU_SOFTWARE && Store.get('rush32_settings', '') === '') Settings.quality = 'low';
     Sky.init(); Env.init(); World.init(); Traffic.init(); Wheels.init(); Race.init(); Explosions.init(); Pickups.init(); Weapons.init();
     Player.build(); FX.init(); UI.init(); Input.init();
+    RealModels.init();
     Theme.apply();
     this.setupWorld();
     this.state = 'MENU'; UI.show('menu');
@@ -3368,13 +3826,20 @@ const Game = {
   toMenu() { this.state = 'MENU'; UI.show('menu'); this.setupWorld(); AudioEngine.blip(520); },
   gameOver() {
     this.state = 'GAMEOVER';
-    UI.gameOver(this.modeId === 'race' ? Race.results() : this.endlessResults());
+    const res = this.modeId === 'race' ? Race.results() : this.endlessResults();
+    // XP : score et distance (ENDLESS) ou position (RACE)
+    const xp = this.modeId === 'race' ? (9 - Race.playerPos) * 350 + Scoring.score / 6 : Scoring.score / 6 + Scoring.distance / 4;
+    const pr = Settings.god ? { before: Progress.level(), after: Progress.level(), gained: 0 } : Progress.add(xp);
+    res.rows.push(['XP GAGNÉE', '+' + pr.gained.toLocaleString('fr-FR')], ['NIVEAU', pr.after + (pr.after > pr.before ? ' ▲ NOUVEAU !' : '')]);
+    const fresh = BIKE_ORDER.filter(t => BIKES[t].level > pr.before && BIKES[t].level <= pr.after).map(t => BIKES[t].name);
+    if (fresh.length) res.rows.push(['MOTO DÉBLOQUÉE', fresh.join(', ')]);
+    UI.gameOver(res);
     UI.show('over');
     AudioEngine.blip(330);
   },
   endlessResults() {
     const score = Math.floor(Scoring.score), prev = GameModes.best('endless'), record = score > prev;
-    if (record) Store.set(GameModes.bestKey('endless'), score);
+    if (record && !Settings.god) Store.set(GameModes.bestKey('endless'), score);
     return {
       title: 'GAME OVER', record, recordText: 'NOUVEAU RECORD !',
       rows: [['SCORE', score.toLocaleString('fr-FR')], ['DISTANCE', (Scoring.distance / 1000).toFixed(2) + ' km'],
@@ -3489,7 +3954,7 @@ const Game = {
 const PostFX = {
   init() {
     const opt = { type: THREE.HalfFloatType };
-    this.rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 });
+    this.rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: this.samples || 4 });
     this.rtA = new THREE.WebGLRenderTarget(4, 4, opt);
     this.rtB = new THREE.WebGLRenderTarget(4, 4, opt);
     this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -3527,6 +3992,13 @@ const PostFX = {
         }`,
     });
     this.size = new THREE.Vector2();
+    this.resize();
+  },
+  setSamples(n) {
+    if (!this.rt) { this.samples = n; return; }
+    if (this.rt.samples === n) return;
+    this.samples = n; this.rt.dispose();
+    this.rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: n });
     this.resize();
   },
   resize() {
